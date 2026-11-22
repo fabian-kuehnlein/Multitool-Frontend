@@ -37,6 +37,9 @@ Decide what your change touches, then read the matching file(s):
 | **Styling**, theming, SCSS | [08-styling-and-theming.md](./08-styling-and-theming.md) |
 | **Dates**, localisation, German UI | [09-dates-and-localization.md](./09-dates-and-localization.md) |
 | **Folder layout**, where code lives | [03-project-structure.md](./03-project-structure.md) |
+| Staged feature rollout / lazy route shells | [03-project-structure.md](./03-project-structure.md) + [07-routing-and-auth.md](./07-routing-and-auth.md) |
+| Child component placement (page-only vs shared) | [03-project-structure.md](./03-project-structure.md) + [11-code-organization-and-splitting.md](./11-code-organization-and-splitting.md) |
+| Backend-aligned model names | [02-naming-conventions.md](./02-naming-conventions.md) + [06-http-and-models.md](./06-http-and-models.md) |
 | Organizing/splitting code by **responsibility** | [11-code-organization-and-splitting.md](./11-code-organization-and-splitting.md) |
 | **Snackbars**, error/success feedback | [12-snackbars-and-user-feedback.md](./12-snackbars-and-user-feedback.md) |
 | **Committing**, verifying, building | [10-git-and-workflow.md](./10-git-and-workflow.md) |
@@ -65,4 +68,7 @@ Decide what your change touches, then read the matching file(s):
 - **UI language**: German.
 - **Naming**: PascalCase classes, camelCase members/functions, UPPER_SNAKE_CASE constants, kebab-case files with type suffix (see [02](./02-naming-conventions.md)).
 - **Verification**: `npm run build` or `npx tsc --noEmit -p tsconfig.app.json`.
+- **Staged features**: lazy routes get minimal page shells in the basis package; later packages fill them.
+- **Component folders**: one folder per page component; page-only children in `pages/<page>/components/`, shared children in `pages/components/`.
+- **Model names**: payloads/responses mirroring backend records keep the backend name (`CreateBoardRequest`, `BoardModel`).
 - **No lint or test setup exists** — CI only builds.
