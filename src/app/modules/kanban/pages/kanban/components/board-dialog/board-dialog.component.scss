@@ -1,0 +1,46 @@
+@use "../../../../../../../styles/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.dialog-title {
+    margin: 0 0 16px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.dialog-content {
+    padding-top: 8px;
+    overflow-y: visible;
+}
+
+.board-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.full-width-field {
+    width: 100%;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 24px;
+    margin: 0;
+
+    @include bp.mobile {
+        flex-wrap: wrap;
+
+        .cancel-button {
+            width: 100%;
+        }
+
+        .submit-button {
+            width: 100%;
+        }
+    }
+}

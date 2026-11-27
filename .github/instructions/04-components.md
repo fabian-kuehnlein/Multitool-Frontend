@@ -85,6 +85,7 @@ This keeps the class's template API and dependencies findable at a glance.
 - Call component methods in bindings where that keeps the template declarative, but prefer precomputed `computed()` signals for anything expensive or reused.
 - Use `async` pipe or `toSignal()` for observables; do not manually subscribe in templates.
 - **Keep template logic simple.** Straightforward expressions (property access, a ternary, `labels()[item.status]`) belong in the template — but as soon as logic grows (nested conditions, formatting chains, repeated derivations), move it into a `computed()` or a well-named method in the class.
+- Routed detail pages show the record name as a centered toolbar title. Navigation back to the parent overview is a normal filled button next to the module-switch button, not a breadcrumb chain or an extended FAB. Compact read-only metadata may sit directly beside the centered title (e.g. a small member-count badge); only use a separate info bar when the metadata is too large for the toolbar.
 - **Prefer `[class]` and `[style]` bindings over `NgClass`/`NgStyle`** — the built-in syntax is closer to plain HTML and cheaper:
 
   ```html

@@ -1,0 +1,23 @@
+// Desktop & Tablet layout styles for Board Config
+
+.left-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+.back-to-board-button {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

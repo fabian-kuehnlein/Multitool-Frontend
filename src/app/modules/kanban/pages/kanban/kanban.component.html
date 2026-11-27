@@ -1,1 +1,105 @@
-<p class="placeholder-label">Kanban-Übersicht</p>
+<div class="kanban-page-container">
+    <!-- Toolbar -->
+    <mat-toolbar class="toolbar-container" [class.mobile-toolbar]="mediaService.isMobile()">
+        @if (mediaService.isMobile()) {
+            <div class="mobile-header">
+                <span class="mobile-title">Kanban</span>
+            </div>
+        } @else {
+            <div class="left-container">
+                <button
+                    matIconButton
+                    matTooltip="Tool wechseln"
+                    (click)="openSideNav()"
+                    class="sidenav-toggle-button"
+                    aria-label="Navigation öffnen"
+                >
+                    <mat-icon>home</mat-icon>
+                </button>
+            </div>
+
+            <div class="middle-container">
+                <h1 class="page-title">Kanban</h1>
+            </div>
+
+            <div class="right-container">
+                <button
+                    matButton="filled"
+                    (click)="openCreateBoardDialog()"
+                    class="create-board-button"
+                    matTooltip="Neues Board erstellen"
+                >
+                    <mat-icon matButtonIcon>add</mat-icon>
+                    <span>Board erstellen</span>
+                </button>
+            </div>
+        }
+    </mat-toolbar>
+
+    <!-- Loading Overlay -->
+    @if (kanbanService.loading()) {
+        <div class="page-loading-overlay">
+            <mat-spinner diameter="48"></mat-spinner>
+        </div>
+    }
+
+    <!-- Content Area -->
+    <div class="main-content-container">
+        @if (kanbanService.boards().length === 0 && !kanbanService.loading()) {
+            <div class="empty-state-container">
+                <mat-icon class="empty-state-icon">view_kanban</mat-icon>
+                <h2 class="empty-state-title">Keine Boards vorhanden</h2>
+                <p class="empty-state-message">
+                    Erstelle dein erstes Kanban-Board, um Aufgaben übersichtlich
+                    zu organisieren.
+                </p>
+                <button
+                    matButton="outlined"
+                    class="empty-state-create-button"
+                    (click)="openCreateBoardDialog()"
+                >
+                    <mat-icon matButtonIcon>add</mat-icon>
+                    <span>Board erstellen</span>
+                </button>
+            </div>
+        } @else {
+            <div class="board-grid-container">
+                @for (board of kanbanService.boards(); track board.id) {
+                    <app-board-card
+                        [board]="board"
+                        (cardClick)="openBoard($event)"
+                    ></app-board-card>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Mobile Floating Action Buttons -->
+    @if (mediaService.isMobile()) {
+        <div class="mobile-fab-bar">
+            <div class="mobile-fab-group mobile-fab-group-left">
+                <button
+                    matFab
+                    class="mobile-fab-surface-button"
+                    (click)="openSideNav()"
+                    matTooltip="Tool wechseln"
+                    aria-label="Navigation öffnen"
+                >
+                    <mat-icon>home</mat-icon>
+                </button>
+            </div>
+
+            <div class="mobile-fab-group mobile-fab-group-right">
+                <button
+                    matFab
+                    class="mobile-fab-primary-button"
+                    (click)="openCreateBoardDialog()"
+                    matTooltip="Board erstellen"
+                    aria-label="Neues Board erstellen"
+                >
+                    <mat-icon>add</mat-icon>
+                </button>
+            </div>
+        </div>
+    }
+</div>

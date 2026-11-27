@@ -1,0 +1,40 @@
+<mat-card
+    class="board-card"
+    appearance="outlined"
+    tabindex="0"
+    role="button"
+    (click)="onCardClick()"
+    (keydown.enter)="onCardClick()"
+    (keydown.space)="onCardClick()"
+>
+    <mat-card-header class="board-card-header">
+        <mat-card-title class="board-title">{{ board().name }}</mat-card-title>
+        @if (isShared()) {
+            <span class="shared-badge" matTooltip="Geteiltes Board">
+                <mat-icon class="shared-badge-icon">group</mat-icon>
+                <span class="shared-badge-text">Geteilt</span>
+            </span>
+        }
+    </mat-card-header>
+
+    <mat-card-content class="board-card-content">
+        @if (board().description) {
+            <p class="board-description">{{ board().description }}</p>
+        }
+    </mat-card-content>
+
+    <mat-card-footer class="board-card-footer">
+        <div
+            class="member-info-container"
+            [matTooltip]="
+                isShared()
+                    ? board().memberCount + ' Mitglieder'
+                    : '1 Mitglied (Privat)'
+            "
+        >
+            <mat-icon class="member-icon">{{ isShared() ? 'group' : 'person' }}</mat-icon>
+            <span class="member-count-label">{{ board().memberCount }}</span>
+        </div>
+        <span class="created-date-label" matTooltip="Erstellungsdatum">{{ formattedCreatedAt() }}</span>
+    </mat-card-footer>
+</mat-card>

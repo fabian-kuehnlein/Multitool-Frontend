@@ -128,6 +128,13 @@ html[data-theme="dark"] {
     @include error-color-utilities($dark-theme);
 }
 
+// -- Form Field Hints
+// Material leaves mat-hint uncolored, so it inherits the page text color
+// (black by default) and disappears on the dark theme. Use the app hint token.
+mat-hint {
+    color: var(--text-subtle);
+}
+
 // -- Utility Classes
 .no-outline-form-field {
     @include mat.form-field-overrides(

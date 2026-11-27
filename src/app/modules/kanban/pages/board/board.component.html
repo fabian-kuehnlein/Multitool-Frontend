@@ -1,1 +1,162 @@
-<p class="placeholder-label">Kanban-Board</p>
+<div class="board-page-container">
+    <!-- Toolbar -->
+    <mat-toolbar class="toolbar-container" [class.mobile-toolbar]="mediaService.isMobile()">
+        @if (mediaService.isMobile()) {
+            <div class="mobile-header">
+                <div class="mobile-header-actions-container">
+                    <button
+                        matIconButton
+                        matTooltip="Tool wechseln"
+                        (click)="openSideNav()"
+                        class="sidenav-toggle-button"
+                        aria-label="Navigation öffnen"
+                    >
+                        <mat-icon>home</mat-icon>
+                    </button>
+                    <button
+                        matButton="filled"
+                        (click)="navigateBack()"
+                        class="back-to-overview-button"
+                        aria-label="Zur Boardübersicht"
+                    >
+                        <mat-icon matButtonIcon>arrow_back</mat-icon>
+                        <span>Zurück</span>
+                    </button>
+                </div>
+                <div class="mobile-title-container">
+                    <span class="mobile-title">{{ board()?.name ?? 'Board' }}</span>
+                    <span class="member-indicator">
+                        <mat-icon class="member-indicator-icon">groups</mat-icon>
+                        <span class="member-indicator-count">{{ members().length }}</span>
+                    </span>
+                </div>
+                @if (isOwner()) {
+                    <button
+                        matButton="outlined"
+                        (click)="navigateToConfig()"
+                        class="config-button"
+                        matTooltip="Board konfigurieren"
+                        aria-label="Board konfigurieren"
+                    >
+                        <mat-icon matButtonIcon>settings</mat-icon>
+                        <span>Einstellungen</span>
+                    </button>
+                }
+            </div>
+        } @else {
+            <div class="left-container">
+                <button
+                    matIconButton
+                    matTooltip="Tool wechseln"
+                    (click)="openSideNav()"
+                    class="sidenav-toggle-button"
+                    aria-label="Navigation öffnen"
+                >
+                    <mat-icon>home</mat-icon>
+                </button>
+                <button
+                    matButton="filled"
+                    (click)="navigateBack()"
+                    class="back-to-overview-button"
+                    matTooltip="Zur Boardübersicht"
+                >
+                    <mat-icon matButtonIcon>arrow_back</mat-icon>
+                    <span>Zur Boardübersicht</span>
+                </button>
+            </div>
+
+            <div class="middle-container">
+                <h1 class="page-title">{{ board()?.name ?? 'Board' }}</h1>
+                <span class="member-indicator">
+                    <mat-icon class="member-indicator-icon">groups</mat-icon>
+                    <span class="member-indicator-count">{{ members().length }}</span>
+                </span>
+            </div>
+
+            <div class="right-container">
+                @if (isOwner()) {
+                    <button
+                        matButton="outlined"
+                        (click)="navigateToConfig()"
+                        class="config-button"
+                        matTooltip="Board konfigurieren"
+                        aria-label="Board konfigurieren"
+                    >
+                        <mat-icon matButtonIcon>settings</mat-icon>
+                        <span>Boardeinstellungen</span>
+                    </button>
+                }
+            </div>
+        }
+    </mat-toolbar>
+
+    <!-- Loading Overlay -->
+    @if (loading()) {
+        <div class="page-loading-overlay">
+            <mat-spinner diameter="48"></mat-spinner>
+        </div>
+    }
+
+    <!-- Board Content Area -->
+    <div class="board-content-container">
+        @if (board() && columns().length > 0) {
+            <div class="board-columns-container">
+                @for (col of columns(); track col.id) {
+                    <div class="column-shell">
+                        <div class="column-shell-header">
+                            <span class="column-name-label">{{ col.name }}</span>
+                            <span class="column-card-count-badge">{{ col.cards.length }}</span>
+                        </div>
+                        <div class="column-shell-content">
+                            @if (col.cards.length === 0) {
+                                <div class="empty-column-container">
+                                    <button
+                                        matButton="outlined"
+                                        type="button"
+                                        class="empty-column-add-button"
+                                        disabled
+                                    >
+                                        <mat-icon matButtonIcon>add</mat-icon>
+                                        <span>Karte hinzufügen</span>
+                                    </button>
+                                    <span class="empty-column-hint">
+                                        Karten können bald angelegt werden
+                                    </span>
+                                </div>
+                            } @else {
+                                @for (card of col.cards; track card.id) {
+                                    <div class="card-shell">
+                                        <span class="card-title-label">{{ card.title }}</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        } @else if (board() && columns().length === 0 && !loading()) {
+            <div class="empty-board-container">
+                <mat-icon class="empty-board-icon">view_column</mat-icon>
+                <h2 class="empty-board-title">Keine Spalten vorhanden</h2>
+                <p class="empty-board-message">Dieses Board hat noch keine Spalten.</p>
+            </div>
+        } @else if (!board() && !loading()) {
+            <div class="empty-board-container">
+                <mat-icon class="empty-board-icon error-icon">error_outline</mat-icon>
+                <h2 class="empty-board-title">Board konnte nicht geladen werden</h2>
+                <p class="empty-board-message">
+                    Das angeforderte Board existiert nicht oder du hast keine
+                    Zugriffsberechtigung.
+                </p>
+                <button
+                    matButton="outlined"
+                    class="navigate-back-button"
+                    (click)="navigateBack()"
+                >
+                    <mat-icon matButtonIcon>arrow_back</mat-icon>
+                    <span>Zurück zur Übersicht</span>
+                </button>
+            </div>
+        }
+    </div>
+</div>

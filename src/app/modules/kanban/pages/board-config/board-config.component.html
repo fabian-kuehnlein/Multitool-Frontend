@@ -1,1 +1,313 @@
-<p class="placeholder-label">Board-Konfiguration</p>
+<div class="board-config-page-container">
+    <!-- Toolbar -->
+    <mat-toolbar class="toolbar-container" [class.mobile-toolbar]="mediaService.isMobile()">
+        @if (mediaService.isMobile()) {
+            <div class="mobile-header">
+                <div class="mobile-header-actions-container">
+                    <button
+                        matIconButton
+                        matTooltip="Tool wechseln"
+                        (click)="openSideNav()"
+                        class="sidenav-toggle-button"
+                        aria-label="Navigation öffnen"
+                    >
+                        <mat-icon>home</mat-icon>
+                    </button>
+                    <button
+                        matButton="filled"
+                        (click)="navigateToBoard()"
+                        class="back-to-board-button"
+                        aria-label="Zurück zum Board"
+                    >
+                        <mat-icon matButtonIcon>arrow_back</mat-icon>
+                        <span>Zurück</span>
+                    </button>
+                </div>
+                <span class="mobile-title">Board-Konfiguration</span>
+            </div>
+        } @else {
+            <div class="left-container">
+                <button
+                    matIconButton
+                    matTooltip="Tool wechseln"
+                    (click)="openSideNav()"
+                    class="sidenav-toggle-button"
+                    aria-label="Navigation öffnen"
+                >
+                    <mat-icon>home</mat-icon>
+                </button>
+                <button
+                    matButton="filled"
+                    (click)="navigateToBoard()"
+                    class="back-to-board-button"
+                    matTooltip="Zurück zum Board"
+                >
+                    <mat-icon matButtonIcon>arrow_back</mat-icon>
+                    <span>Zum Board</span>
+                </button>
+                <h1 class="page-title">
+                    Board-Konfiguration: {{ board()?.name ?? 'Board' }}
+                </h1>
+            </div>
+        }
+    </mat-toolbar>
+
+    <!-- Loading Overlay -->
+    @if (loading()) {
+        <div class="page-loading-overlay">
+            <mat-spinner diameter="48"></mat-spinner>
+        </div>
+    }
+
+    <!-- Config Content -->
+    <div class="config-content-container">
+        <div class="config-sections-wrapper">
+            <!-- 1. Allgemeine Einstellungen (Name & Beschreibung) -->
+            <mat-card class="config-section-card" appearance="outlined">
+                <mat-card-header class="section-card-header">
+                    <mat-icon class="section-icon">tune</mat-icon>
+                    <div>
+                        <mat-card-title class="section-title">Allgemein</mat-card-title>
+                        <mat-card-subtitle class="section-subtitle">
+                            Name und Beschreibung des Boards anpassen.
+                        </mat-card-subtitle>
+                    </div>
+                </mat-card-header>
+
+                <mat-card-content class="section-card-content">
+                    <form [formGroup]="boardForm" (ngSubmit)="onSaveBoardDetails()" class="general-form">
+                        <mat-form-field appearance="outline" class="full-width-field">
+                            <mat-label>Board-Name</mat-label>
+                            <input
+                                matInput
+                                formControlName="name"
+                                placeholder="Board-Name"
+                            />
+                            @if (boardForm.controls.name.hasError('required')) {
+                                <mat-error>Name ist erforderlich</mat-error>
+                            }
+                            @if (boardForm.controls.name.hasError('maxlength')) {
+                                <mat-error>Maximal 120 Zeichen</mat-error>
+                            }
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="full-width-field">
+                            <mat-label>Beschreibung</mat-label>
+                            <textarea
+                                matInput
+                                formControlName="description"
+                                rows="3"
+                                placeholder="Worum geht es in diesem Board?"
+                            ></textarea>
+                            <mat-hint align="end">
+                                {{ boardForm.controls.description.value.length }} / {{ maxDescriptionLength }}
+                            </mat-hint>
+                            @if (boardForm.controls.description.hasError('maxlength')) {
+                                <mat-error>Maximal {{ maxDescriptionLength }} Zeichen</mat-error>
+                            }
+                        </mat-form-field>
+
+                        <div class="form-actions-row">
+                            <button
+                                matButton
+                                type="button"
+                                class="error-button delete-board-button"
+                                (click)="onDeleteBoard()"
+                            >
+                                <mat-icon matButtonIcon class="error-icon">delete_forever</mat-icon>
+                                <span>Board löschen</span>
+                            </button>
+
+                            <button
+                                matButton="filled"
+                                type="submit"
+                                class="save-button"
+                                [disabled]="boardForm.invalid || boardForm.pristine"
+                            >
+                                <mat-icon matButtonIcon>save</mat-icon>
+                                <span>Speichern</span>
+                            </button>
+                        </div>
+                    </form>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- 2. Kategorien (Whitelist) -->
+            <mat-card class="config-section-card" appearance="outlined">
+                <mat-card-header class="section-card-header">
+                    <mat-icon class="section-icon">label</mat-icon>
+                    <div>
+                        <mat-card-title class="section-title">Kategorien (Whitelist)</mat-card-title>
+                        <mat-card-subtitle class="section-subtitle">
+                            Nur für dieses Board freigeschaltete Kategorien können auf Karten verwendet werden.
+                        </mat-card-subtitle>
+                    </div>
+                </mat-card-header>
+
+                <mat-card-content class="section-card-content">
+                    <!-- Whitelisted Categories Chips -->
+                    <div class="categories-list-container">
+                        @if (categories().length === 0) {
+                            <div class="empty-whitelist-hint">
+                                <mat-icon class="hint-icon">info</mat-icon>
+                                <span>
+                                    Dieses Board hat noch keine freigeschalteten Kategorien.
+                                    Neue Karten können erst getaggt werden, wenn mindestens eine Kategorie freigeschaltet wurde.
+                                </span>
+                            </div>
+                        } @else {
+                            <div class="chips-container">
+                                @for (category of categories(); track category.id) {
+                                    <div class="category-chip">
+                                        <span
+                                            class="category-color-dot"
+                                            [style.background-color]="category.color"
+                                        ></span>
+                                        <span class="category-name-label">{{ category.name }}</span>
+                                        <button
+                                            matIconButton
+                                            class="category-remove-button"
+                                            aria-label="Kategorie entfernen"
+                                            matTooltip="Kategorie aus Board entfernen"
+                                            (click)="onRemoveCategory(category.id)"
+                                        >
+                                            <mat-icon class="remove-icon">close</mat-icon>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <mat-divider class="section-divider"></mat-divider>
+
+                    <!-- Add Category Form -->
+                    <div class="add-category-container">
+                        @if (availableCategories().length > 0) {
+                            <div class="add-category-row">
+                                <mat-form-field
+                                    appearance="outline"
+                                    class="category-select-field"
+                                    subscriptSizing="dynamic"
+                                >
+                                    <mat-label>Kategorie auswählen</mat-label>
+                                    <mat-select
+                                        [value]="selectedCategoryIdToAdd()"
+                                        (selectionChange)="selectedCategoryIdToAdd.set($event.value)"
+                                    >
+                                        @for (cat of availableCategories(); track cat.id) {
+                                            <mat-option [value]="cat.id">
+                                                <div class="select-option-content">
+                                                    <span
+                                                        class="category-color-dot"
+                                                        [style.background-color]="cat.color"
+                                                    ></span>
+                                                    <span>{{ cat.name }}</span>
+                                                </div>
+                                            </mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+
+                                <button
+                                    matButton="filled"
+                                    type="button"
+                                    class="add-category-button"
+                                    [disabled]="selectedCategoryIdToAdd() === null"
+                                    (click)="onAddCategory()"
+                                >
+                                    <mat-icon matButtonIcon>add</mat-icon>
+                                    <span>Hinzufügen</span>
+                                </button>
+                            </div>
+                        } @else if (kanbanCategories().length === 0) {
+                            <button
+                                matButton="outlined"
+                                type="button"
+                                class="manage-categories-button"
+                                (click)="navigateToCategorySettings()"
+                            >
+                                <mat-icon matButtonIcon>category</mat-icon>
+                                <span>Kategorien in Einstellungen verwalten</span>
+                            </button>
+                        } @else {
+                            <p class="all-categories-added-hint">
+                                Alle für Kanban freigeschalteten Kategorien sind bereits auf diesem Board aktiv.
+                            </p>
+                        }
+                    </div>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- 3. Mitglieder -->
+            <mat-card class="config-section-card" appearance="outlined">
+                <mat-card-header class="section-card-header">
+                    <mat-icon class="section-icon">group</mat-icon>
+                    <div>
+                        <mat-card-title class="section-title">Mitglieder</mat-card-title>
+                        <mat-card-subtitle class="section-subtitle">
+                            Teile dieses Board mit anderen Benutzern, indem du ihren Benutzernamen eingibst.
+                        </mat-card-subtitle>
+                    </div>
+                </mat-card-header>
+
+                <mat-card-content class="section-card-content">
+                    <!-- Add Member Form -->
+                    <form [formGroup]="memberForm" (ngSubmit)="onAddMember()" class="add-member-form">
+                        <div class="add-member-row">
+                            <mat-form-field
+                                appearance="outline"
+                                class="member-input-field"
+                                subscriptSizing="dynamic"
+                            >
+                                <mat-label>Benutzername</mat-label>
+                                <input
+                                    matInput
+                                    formControlName="username"
+                                    placeholder="z. B. max.mustermann"
+                                />
+                                @if (memberForm.controls.username.hasError('required')) {
+                                    <mat-error>Benutzername ist erforderlich</mat-error>
+                                }
+                            </mat-form-field>
+
+                            <button
+                                matButton="filled"
+                                type="submit"
+                                class="add-member-button"
+                                [disabled]="memberForm.invalid"
+                            >
+                                <mat-icon matButtonIcon>person_add</mat-icon>
+                                <span>Hinzufügen</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Members List -->
+                    <div class="members-list-container">
+                        <mat-list class="members-list">
+                            @for (member of members(); track member.userId) {
+                                <mat-list-item class="member-list-item">
+                                    <mat-icon matListItemIcon class="member-avatar-icon">person</mat-icon>
+                                    <span matListItemTitle class="member-username-label">{{ member.username }}</span>
+                                    <div matListItemMeta class="member-actions-meta">
+                                        <button
+                                            matIconButton
+                                            class="error-icon-button"
+                                            aria-label="Mitglied entfernen"
+                                            matTooltip="Mitglied entfernen"
+                                            (click)="onRemoveMember(member)"
+                                        >
+                                            <mat-icon class="error-icon">person_remove</mat-icon>
+                                        </button>
+                                    </div>
+                                </mat-list-item>
+                                <mat-divider></mat-divider>
+                            }
+                        </mat-list>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+    </div>
+</div>

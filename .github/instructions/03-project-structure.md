@@ -77,6 +77,12 @@ src/
   lazy routes and minimal standalone page shells in the basis package so the
   typecheck stays green. The shells already follow the page-height rule; later
   packages fill them with the real UI.
+- **Multi-page features:** Features with multiple routed views split into separate sub-pages under `pages/<page>/`:
+  - `pages/kanban/`: Overview page with card grid (`components/board-card/`) and creation dialog (`components/board-dialog/` + `board-dialog-form.service.ts`).
+  - `pages/board/`: Full-page board view (`/kanban/board/:boardId`) with back navigation and config shortcut.
+  - `pages/board-config/`: Owner-only configuration (`/kanban/board/:boardId/config`) with sections for metadata, category whitelist, and members.
+  - Every routed page of a feature keeps the module-switch (home) button reachable — in its toolbar, and in the shared mobile FAB bar when the toolbar has no home action. Subpages must not trap the user in one view.
+  - Routed detail pages show the record name as a centered toolbar title with a labeled back button next to the module switch; compact metadata sits in a separate info bar below the toolbar.
 
 ## When adding a new feature
 

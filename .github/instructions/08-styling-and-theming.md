@@ -185,6 +185,7 @@ Error/danger coloring has **one unified mechanism** (`color="warn"` does nothing
 
 ## Material internals
 
+- `mat-hint` is colored globally with `--text-subtle` in `src/styles.scss` — Material leaves it uncolored, so without this it inherits black and is unreadable in dark mode. Do not add per-component hint color rules.
 - Target Material internals with `::ng-deep` only where unavoidable (e.g. touch targets, menu items). Scope it under your own class and never write global `::ng-deep` at file top-level.
 - Use the same plain section-comment style as TypeScript (`// Section`) to organize longer SCSS files — avoid decorative separator lines.
 

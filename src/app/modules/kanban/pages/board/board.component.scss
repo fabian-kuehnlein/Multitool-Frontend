@@ -1,8 +1,209 @@
+@use "desktop";
+@use "mobile";
+
 :host {
     display: block;
     height: 100vh;
     height: 100dvh;
-    width: 100vw;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.board-page-container {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: var(--bg-canvas);
+}
+
+.toolbar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-surface);
+    padding: 10px 25px;
+    height: 80px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-default);
+    box-sizing: border-box;
+
+    &.mobile-toolbar {
+        height: 64px;
+        padding: 0 16px;
+    }
+}
+
+.page-loading-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--overlay-backdrop);
+    z-index: 10;
+}
+
+.member-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 14px;
+    background-color: var(--bg-muted);
+    color: var(--text-secondary);
+}
+
+.member-indicator-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.member-indicator-count {
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+.board-content-container {
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.board-columns-container {
+    display: flex;
+    gap: 16px;
+    height: 100%;
+    align-items: flex-start;
+}
+
+.column-shell {
+    width: 300px;
+    min-width: 300px;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface-raised);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
     overflow: hidden;
     box-sizing: border-box;
+}
+
+.column-shell-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background-color: var(--bg-muted);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.column-name-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.column-card-count-badge {
+    font-size: 0.75rem;
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.column-shell-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.empty-column-container {
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.empty-column-add-button {
+    width: 100%;
+}
+
+.empty-column-hint {
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.card-shell {
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-title-label {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.empty-board-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.empty-board-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: var(--text-subtle);
+    margin-bottom: 16px;
+}
+
+.empty-board-title {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+}
+
+.empty-board-message {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    max-width: 400px;
+    margin: 0 0 20px;
+    line-height: 1.5;
+}
+
+.navigate-back-button {
+    min-width: 160px;
 }
