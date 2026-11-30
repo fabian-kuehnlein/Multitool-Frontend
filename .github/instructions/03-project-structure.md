@@ -38,10 +38,11 @@ src/
     │       │   └── components/      # used by two or more pages
     │       └── services/            # <feature>-http.service.ts + <feature>.service.ts
     └── shared/                      # reusable across features
-        ├── components/
+        ├── components/              # larger composed widgets (dialogs, form groups)
         ├── models/
         ├── services/
         ├── styles/                  # cross-feature SCSS partials
+        ├── ui/                      # small single-file Material wrappers
         └── utilities/
 ```
 
@@ -53,6 +54,7 @@ src/
 - Each feature keeps its own `models/`, `mappers/`, `logic/`, `pages/`, `services/`, `utilities/`. Do **not** put feature code in `shared/`.
 - **`core/`** holds app-wide singletons: auth, routing-adjacent pieces, layout, global services. It must not contain feature logic.
 - **`shared/`** holds genuinely reusable pieces used by two or more features. If only one feature uses it, keep it in that feature. App-wide helpers belong here even before a second feature uses them when they are clearly cross-cutting — e.g. date handling lives in `shared/utilities/date.util.ts` (`DateUtil`) and must not be duplicated per feature (see [09-dates-and-localization.md](./09-dates-and-localization.md#central-date-utility)).
+- **`shared/ui/`** holds small, presentation-only wrappers around Angular Material (buttons, toolbar, ...). Each one is a single `*.component.ts` with inline `template`/`styles` — see [04-components.md](./04-components.md#single-file-ui-wrappers). Keep these files flat in `shared/ui/`; do not create a subfolder per wrapper (see [11-code-organization-and-splitting.md](./11-code-organization-and-splitting.md#what-not-to-split)). Larger composed widgets stay in `shared/components/`.
 - **Routed components** (one per route) each get their own folder `<feature>/pages/<page>/` with `<page>.component.*`. Child components used by only that page go in `<feature>/pages/<page>/components/<name>/`; components used by two or more pages go in `<feature>/pages/components/<name>/`.
 - **Models** live in `<feature>/models/`. When a feature grows, split into `dtos/`, `enums/`, `metadata/`, `ui/` subfolders and expose them through a barrel `models/index.ts`. Small features may keep a single `<name>.model.ts`.
 - **HTTP vs. state**: every feature that talks to the backend has exactly two services — `<feature>-http.service.ts` (raw `HttpClient`) and `<feature>.service.ts` (signals/state). See [05-state-and-services.md](./05-state-and-services.md).

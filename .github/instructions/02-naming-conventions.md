@@ -118,6 +118,7 @@ No custom directives or pipes exist yet — when one is added:
 - Component file triples always keep the same base name and travel together:
   `some-component.component.ts`, `some-component.component.html`,
   `some-component.component.scss`.
+- **Exception:** small wrappers in `shared/ui/` use a single `*.component.ts` with inline `template`/`styles` (see [04-components.md](./04-components.md#single-file-ui-wrappers)). The `.component.ts` suffix and the `app-` selector stay unchanged.
 - Never pluralize beyond the kind — `models/` is the folder, the file inside is
   `item.model.ts`.
 - **Avoid overly generic file names** like `helpers.ts`, `utils.ts`,

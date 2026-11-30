@@ -3,6 +3,7 @@
 ## SCSS everywhere
 
 - All styling is SCSS. Component styles live in the co-located `*.component.scss`.
+- Exception: small UI wrappers in `shared/ui/` keep their SCSS inline in the single `*.component.ts` (see [04-components.md](./04-components.md#single-file-ui-wrappers)). Tokens and global classes stay the single source of truth.
 - Global/shared SCSS partials live in `src/styles/`: `_theme.scss`, `_material-palettes.scss`, `_css-variables.scss`, `_breakpoints.scss`, `_floating-actions.scss`, `_scrollbar.scss`. The entry point stays `src/styles.scss` (registered in `angular.json`); never add new top-level `_*.scss` files under `src/`.
 - Feature-specific partials stay next to their feature (`<feature>/pages/_*.scss`, or `<feature>/styles/` for SCSS shared within the feature). Only SCSS reused by several features belongs in `src/app/shared/styles/` — never put feature-specific styles there.
 - 4-space indentation, consistent with the rest of the codebase.

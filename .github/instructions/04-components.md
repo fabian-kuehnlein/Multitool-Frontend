@@ -26,6 +26,7 @@ export class ComponentToImplementComponent {
 - Selector prefix is always `app-`.
 - `imports` start with `CommonModule` and the shared `UI_MODULES`; add feature-specific modules explicitly after.
 - Use external `templateUrl` + `styleUrl`; only inline templates for trivial one-liners.
+- **Exception:** small wrappers in `shared/ui/` keep `template` and `styles` inline in their single `*.component.ts` and import only the Material modules they wrap instead of `UI_MODULES` (see [Single-file UI wrappers](#single-file-ui-wrappers)). This is the only deviation from the external-template rule.
 - Set `changeDetection: ChangeDetectionStrategy.Eager` on every component.
 
 ## Injecting dependencies
@@ -210,6 +211,18 @@ const dialogRef = this.dialog.open(ConfirmDialogComponent, {
   ```
 
 - Any view logic that only this field group needs (`getFrequencyLabel()`, `changeInterval()`, ...) lives inside the shared component, not the parent.
+
+## Single-file UI wrappers
+
+Small, presentation-only wrappers around Angular Material live in `src/app/shared/ui/` as a single `*.component.ts` each. They are the one exception to the external template/style rule: `template` and `styles` stay inline so markup, styles and the small signal API live in one place.
+
+Rules:
+
+- Still standalone, `ChangeDetectionStrategy.Eager`, signal `input()`/`output()` and German `aria-label`s. Import only the Material modules used in the wrapper's own template (e.g. `MatButtonModule` + `MatIconModule` for an icon button) so the template scope stays small.
+- Keep files flat in `shared/ui/` — no subfolder per wrapper.
+- Only map design variants to the Material API; no domain logic, no loading, no form validators. Optional presentational inputs (`tooltip`, `fullWidth`, `backIcon`) may forward common Material/layout behavior.
+- Reuse global tokens and utility classes (`--mat-sys-*`, `--bg-*`, `.error-button`, ...) instead of local colors.
+- Use content projection (`<ng-content select="[appToolbarActions]">`, ...) for content that varies by feature.
 
 ## User feedback
 

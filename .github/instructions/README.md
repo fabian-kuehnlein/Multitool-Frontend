@@ -70,5 +70,6 @@ Decide what your change touches, then read the matching file(s):
 - **Verification**: `npm run build` or `npx tsc --noEmit -p tsconfig.app.json`.
 - **Staged features**: lazy routes get minimal page shells in the basis package; later packages fill them.
 - **Component folders**: one folder per page component; page-only children in `pages/<page>/components/`, shared children in `pages/components/`.
+- **Shared UI wrappers**: small Material wrappers are single `.component.ts` files in `src/app/shared/ui/`; larger widgets stay in `shared/components/`.
 - **Model names**: payloads/responses mirroring backend records keep the backend name (`CreateBoardRequest`, `BoardModel`).
 - **No lint or test setup exists** — CI only builds.
