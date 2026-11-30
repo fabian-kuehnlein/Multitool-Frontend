@@ -18,6 +18,9 @@ import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { CategoryService } from '../../../../shared/services/category.service';
 import { AppModule } from '../../../../shared/models/app-module.enum';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ButtonComponent } from '../../../../shared/ui/button.component';
+import { IconButtonComponent } from '../../../../shared/ui/icon-button.component';
+import { ToolbarComponent } from '../../../../shared/ui/toolbar.component';
 import { KanbanService } from '../../services/kanban.service';
 import { BoardMemberModel, UpdateBoardRequest } from '../../models';
 import { normalizeBoardDescription } from '../../utilities/board-description.util';
@@ -26,7 +29,7 @@ import { KANBAN_CONFIG } from '../../utilities/kanban.config';
 @Component({
     selector: 'app-board-config',
     standalone: true,
-    imports: [CommonModule, UI_MODULES],
+    imports: [CommonModule, UI_MODULES, ToolbarComponent, ButtonComponent, IconButtonComponent],
     templateUrl: './board-config.component.html',
     styleUrl: './board-config.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -46,6 +49,10 @@ export class BoardConfigComponent implements OnInit {
     readonly categories = this.kanbanService.categories;
     readonly members = this.kanbanService.members;
     readonly loading = this.kanbanService.loading;
+
+    readonly pageTitle = computed(
+        () => `Board-Konfiguration: ${this.board()?.name ?? 'Board'}`,
+    );
 
     readonly selectedCategoryIdToAdd = signal<number | null>(null);
     protected readonly maxDescriptionLength = KANBAN_CONFIG.maxDescriptionLength;

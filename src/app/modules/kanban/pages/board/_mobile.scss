@@ -1,60 +1,18 @@
 @use "../../../../../styles/breakpoints" as bp;
 
 @include bp.mobile {
-    .mobile-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        gap: 8px;
+    .member-indicator {
+        padding: 1px 6px;
+    }
 
-        .mobile-header-actions-container {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
+    .member-indicator-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
 
-        .mobile-title-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .mobile-title {
-            font-size: 1.15rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            min-width: 0;
-            text-align: center;
-        }
-
-        .member-indicator {
-            padding: 1px 6px;
-        }
-
-        .member-indicator-icon {
-            font-size: 16px;
-            width: 16px;
-            height: 16px;
-        }
-
-        .member-indicator-count {
-            font-size: 0.8rem;
-        }
-
-        .back-to-overview-button {
-            font-size: 0.8rem;
-        }
-
-        .config-button {
-            font-size: 0.8rem;
-        }
+    .member-indicator-count {
+        font-size: 0.8rem;
     }
 
     .board-content-container {

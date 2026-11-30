@@ -13,13 +13,15 @@ import { MediaService } from '../../../../core/services/media.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { KanbanService } from '../../services/kanban.service';
 import { CreateBoardRequest } from '../../models';
+import { ButtonComponent } from '../../../../shared/ui/button.component';
+import { ToolbarComponent } from '../../../../shared/ui/toolbar.component';
 import { BoardCardComponent } from './components/board-card/board-card.component';
 import { BoardDialogComponent } from './components/board-dialog/board-dialog.component';
 
 @Component({
     selector: 'app-kanban',
     standalone: true,
-    imports: [CommonModule, UI_MODULES, BoardCardComponent],
+    imports: [CommonModule, UI_MODULES, ToolbarComponent, ButtonComponent, BoardCardComponent],
     templateUrl: './kanban.component.html',
     styleUrl: './kanban.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,

@@ -1,34 +1,6 @@
 @use "../../../../../styles/breakpoints" as bp;
 
 @include bp.mobile {
-    .mobile-header {
-        display: flex;
-        align-items: center;
-        width: 100%;
-        gap: 8px;
-
-        .mobile-header-actions-container {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .mobile-title {
-            font-size: 1.15rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .back-to-board-button {
-            font-size: 0.8rem;
-        }
-    }
-
     .config-content-container {
         padding: 16px;
 

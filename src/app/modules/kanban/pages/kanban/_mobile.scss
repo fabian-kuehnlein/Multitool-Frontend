@@ -2,19 +2,6 @@
 @use "../../../../../styles/floating-actions" as fab;
 
 @include bp.mobile {
-    .mobile-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-
-        .mobile-title {
-            font-size: 1.25rem;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-    }
-
     .main-content-container {
         @include fab.fab-clearance;
         padding: 16px;

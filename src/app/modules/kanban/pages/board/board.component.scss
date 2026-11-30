@@ -20,23 +20,6 @@
     background-color: var(--bg-canvas);
 }
 
-.toolbar-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-surface);
-    padding: 10px 25px;
-    height: 80px;
-    flex-shrink: 0;
-    border-bottom: 1px solid var(--border-default);
-    box-sizing: border-box;
-
-    &.mobile-toolbar {
-        height: 64px;
-        padding: 0 16px;
-    }
-}
-
 .page-loading-overlay {
     position: absolute;
     inset: 0;

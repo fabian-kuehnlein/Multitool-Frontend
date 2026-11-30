@@ -1,56 +1,12 @@
 <div class="board-config-page-container">
-    <!-- Toolbar -->
-    <mat-toolbar class="toolbar-container" [class.mobile-toolbar]="mediaService.isMobile()">
-        @if (mediaService.isMobile()) {
-            <div class="mobile-header">
-                <div class="mobile-header-actions-container">
-                    <button
-                        matIconButton
-                        matTooltip="Tool wechseln"
-                        (click)="openSideNav()"
-                        class="sidenav-toggle-button"
-                        aria-label="Navigation öffnen"
-                    >
-                        <mat-icon>home</mat-icon>
-                    </button>
-                    <button
-                        matButton="filled"
-                        (click)="navigateToBoard()"
-                        class="back-to-board-button"
-                        aria-label="Zurück zum Board"
-                    >
-                        <mat-icon matButtonIcon>arrow_back</mat-icon>
-                        <span>Zurück</span>
-                    </button>
-                </div>
-                <span class="mobile-title">Board-Konfiguration</span>
-            </div>
-        } @else {
-            <div class="left-container">
-                <button
-                    matIconButton
-                    matTooltip="Tool wechseln"
-                    (click)="openSideNav()"
-                    class="sidenav-toggle-button"
-                    aria-label="Navigation öffnen"
-                >
-                    <mat-icon>home</mat-icon>
-                </button>
-                <button
-                    matButton="filled"
-                    (click)="navigateToBoard()"
-                    class="back-to-board-button"
-                    matTooltip="Zurück zum Board"
-                >
-                    <mat-icon matButtonIcon>arrow_back</mat-icon>
-                    <span>Zum Board</span>
-                </button>
-                <h1 class="page-title">
-                    Board-Konfiguration: {{ board()?.name ?? 'Board' }}
-                </h1>
-            </div>
-        }
-    </mat-toolbar>
+    <app-toolbar
+        [title]="pageTitle()"
+        [backLabel]="mediaService.isMobile() ? 'Zurück' : 'Zum Board'"
+        backIcon="arrow_back"
+        backTooltip="Zurück zum Board"
+        (navigation)="openSideNav()"
+        (back)="navigateToBoard()"
+    ></app-toolbar>
 
     <!-- Loading Overlay -->
     @if (loading()) {
@@ -108,25 +64,26 @@
                         </mat-form-field>
 
                         <div class="form-actions-row">
-                            <button
-                                matButton
-                                type="button"
-                                class="error-button delete-board-button"
+                            <app-button
+                                variant="danger"
+                                icon="delete_forever"
+                                class="delete-board-button"
+                                [fullWidth]="mediaService.isMobile()"
                                 (click)="onDeleteBoard()"
                             >
-                                <mat-icon matButtonIcon class="error-icon">delete_forever</mat-icon>
-                                <span>Board löschen</span>
-                            </button>
+                                Board löschen
+                            </app-button>
 
-                            <button
-                                matButton="filled"
+                            <app-button
+                                variant="primary"
+                                icon="save"
                                 type="submit"
                                 class="save-button"
+                                [fullWidth]="mediaService.isMobile()"
                                 [disabled]="boardForm.invalid || boardForm.pristine"
                             >
-                                <mat-icon matButtonIcon>save</mat-icon>
-                                <span>Speichern</span>
-                            </button>
+                                Speichern
+                            </app-button>
                         </div>
                     </form>
                 </mat-card-content>
@@ -164,15 +121,13 @@
                                             [style.background-color]="category.color"
                                         ></span>
                                         <span class="category-name-label">{{ category.name }}</span>
-                                        <button
-                                            matIconButton
+                                        <app-icon-button
+                                            icon="close"
+                                            ariaLabel="Kategorie entfernen"
+                                            tooltip="Kategorie aus Board entfernen"
                                             class="category-remove-button"
-                                            aria-label="Kategorie entfernen"
-                                            matTooltip="Kategorie aus Board entfernen"
                                             (click)="onRemoveCategory(category.id)"
-                                        >
-                                            <mat-icon class="remove-icon">close</mat-icon>
-                                        </button>
+                                        />
                                     </div>
                                 }
                             </div>
@@ -209,27 +164,29 @@
                                     </mat-select>
                                 </mat-form-field>
 
-                                <button
-                                    matButton="filled"
+                                <app-button
+                                    variant="primary"
+                                    icon="add"
                                     type="button"
                                     class="add-category-button"
+                                    [fullWidth]="mediaService.isMobile()"
                                     [disabled]="selectedCategoryIdToAdd() === null"
                                     (click)="onAddCategory()"
                                 >
-                                    <mat-icon matButtonIcon>add</mat-icon>
-                                    <span>Hinzufügen</span>
-                                </button>
+                                    Hinzufügen
+                                </app-button>
                             </div>
                         } @else if (kanbanCategories().length === 0) {
-                            <button
-                                matButton="outlined"
+                            <app-button
+                                variant="secondary"
+                                icon="category"
                                 type="button"
                                 class="manage-categories-button"
+                                [fullWidth]="mediaService.isMobile()"
                                 (click)="navigateToCategorySettings()"
                             >
-                                <mat-icon matButtonIcon>category</mat-icon>
-                                <span>Kategorien in Einstellungen verwalten</span>
-                            </button>
+                                Kategorien in Einstellungen verwalten
+                            </app-button>
                         } @else {
                             <p class="all-categories-added-hint">
                                 Alle für Kanban freigeschalteten Kategorien sind bereits auf diesem Board aktiv.
@@ -271,15 +228,16 @@
                                 }
                             </mat-form-field>
 
-                            <button
-                                matButton="filled"
+                            <app-button
+                                variant="primary"
+                                icon="person_add"
                                 type="submit"
                                 class="add-member-button"
+                                [fullWidth]="mediaService.isMobile()"
                                 [disabled]="memberForm.invalid"
                             >
-                                <mat-icon matButtonIcon>person_add</mat-icon>
-                                <span>Hinzufügen</span>
-                            </button>
+                                Hinzufügen
+                            </app-button>
                         </div>
                     </form>
 
@@ -291,15 +249,13 @@
                                     <mat-icon matListItemIcon class="member-avatar-icon">person</mat-icon>
                                     <span matListItemTitle class="member-username-label">{{ member.username }}</span>
                                     <div matListItemMeta class="member-actions-meta">
-                                        <button
-                                            matIconButton
-                                            class="error-icon-button"
-                                            aria-label="Mitglied entfernen"
-                                            matTooltip="Mitglied entfernen"
+                                        <app-icon-button
+                                            icon="person_remove"
+                                            variant="danger"
+                                            ariaLabel="Mitglied entfernen"
+                                            tooltip="Mitglied entfernen"
                                             (click)="onRemoveMember(member)"
-                                        >
-                                            <mat-icon class="error-icon">person_remove</mat-icon>
-                                        </button>
+                                        />
                                     </div>
                                 </mat-list-item>
                                 <mat-divider></mat-divider>

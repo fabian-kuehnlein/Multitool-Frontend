@@ -30,23 +30,28 @@
                 {{ form.controls.description.value.length }} / {{ maxDescriptionLength }}
             </mat-hint>
             @if (form.controls.description.hasError('maxlength')) {
-                <mat-error>Maximal {{ maxDescriptionLength }} Zeichen</mat-error>
+                <mat-error>Maximal {{ maxDescriptionLength }} Zeichen erlaubt</mat-error>
             }
         </mat-form-field>
     </form>
 </mat-dialog-content>
 
 <mat-dialog-actions class="dialog-actions">
-    <button matButton type="button" class="cancel-button" (click)="onCancel()">
+    <app-button
+        variant="text"
+        class="cancel-button"
+        [fullWidth]="isMobile()"
+        (click)="onCancel()"
+    >
         Abbrechen
-    </button>
-    <button
-        matButton="filled"
-        type="button"
+    </app-button>
+    <app-button
+        variant="primary"
         class="submit-button"
-        (click)="onSubmit()"
+        [fullWidth]="isMobile()"
         [disabled]="form.invalid"
+        (click)="onSubmit()"
     >
         Erstellen
-    </button>
+    </app-button>
 </mat-dialog-actions>

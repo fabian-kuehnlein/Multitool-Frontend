@@ -1,94 +1,30 @@
 <div class="board-page-container">
-    <!-- Toolbar -->
-    <mat-toolbar class="toolbar-container" [class.mobile-toolbar]="mediaService.isMobile()">
-        @if (mediaService.isMobile()) {
-            <div class="mobile-header">
-                <div class="mobile-header-actions-container">
-                    <button
-                        matIconButton
-                        matTooltip="Tool wechseln"
-                        (click)="openSideNav()"
-                        class="sidenav-toggle-button"
-                        aria-label="Navigation öffnen"
-                    >
-                        <mat-icon>home</mat-icon>
-                    </button>
-                    <button
-                        matButton="filled"
-                        (click)="navigateBack()"
-                        class="back-to-overview-button"
-                        aria-label="Zur Boardübersicht"
-                    >
-                        <mat-icon matButtonIcon>arrow_back</mat-icon>
-                        <span>Zurück</span>
-                    </button>
-                </div>
-                <div class="mobile-title-container">
-                    <span class="mobile-title">{{ board()?.name ?? 'Board' }}</span>
-                    <span class="member-indicator">
-                        <mat-icon class="member-indicator-icon">groups</mat-icon>
-                        <span class="member-indicator-count">{{ members().length }}</span>
-                    </span>
-                </div>
-                @if (isOwner()) {
-                    <button
-                        matButton="outlined"
-                        (click)="navigateToConfig()"
-                        class="config-button"
-                        matTooltip="Board konfigurieren"
-                        aria-label="Board konfigurieren"
-                    >
-                        <mat-icon matButtonIcon>settings</mat-icon>
-                        <span>Einstellungen</span>
-                    </button>
-                }
-            </div>
-        } @else {
-            <div class="left-container">
-                <button
-                    matIconButton
-                    matTooltip="Tool wechseln"
-                    (click)="openSideNav()"
-                    class="sidenav-toggle-button"
-                    aria-label="Navigation öffnen"
-                >
-                    <mat-icon>home</mat-icon>
-                </button>
-                <button
-                    matButton="filled"
-                    (click)="navigateBack()"
-                    class="back-to-overview-button"
-                    matTooltip="Zur Boardübersicht"
-                >
-                    <mat-icon matButtonIcon>arrow_back</mat-icon>
-                    <span>Zur Boardübersicht</span>
-                </button>
-            </div>
+    <app-toolbar
+        [title]="board()?.name ?? 'Board'"
+        [backLabel]="mediaService.isMobile() ? 'Zurück' : 'Zur Boardübersicht'"
+        backIcon="arrow_back"
+        backTooltip="Zur Boardübersicht"
+        (navigation)="openSideNav()"
+        (back)="navigateBack()"
+    >
+        <span appToolbarBadge class="member-indicator">
+            <mat-icon class="member-indicator-icon">groups</mat-icon>
+            <span class="member-indicator-count">{{ members().length }}</span>
+        </span>
 
-            <div class="middle-container">
-                <h1 class="page-title">{{ board()?.name ?? 'Board' }}</h1>
-                <span class="member-indicator">
-                    <mat-icon class="member-indicator-icon">groups</mat-icon>
-                    <span class="member-indicator-count">{{ members().length }}</span>
-                </span>
-            </div>
-
-            <div class="right-container">
-                @if (isOwner()) {
-                    <button
-                        matButton="outlined"
-                        (click)="navigateToConfig()"
-                        class="config-button"
-                        matTooltip="Board konfigurieren"
-                        aria-label="Board konfigurieren"
-                    >
-                        <mat-icon matButtonIcon>settings</mat-icon>
-                        <span>Boardeinstellungen</span>
-                    </button>
-                }
+        @if (isOwner()) {
+            <div appToolbarActions>
+                <app-button
+                    variant="secondary"
+                    icon="settings"
+                    tooltip="Board konfigurieren"
+                    (click)="navigateToConfig()"
+                >
+                    {{ mediaService.isMobile() ? 'Einstellungen' : 'Boardeinstellungen' }}
+                </app-button>
             </div>
         }
-    </mat-toolbar>
+    </app-toolbar>
 
     <!-- Loading Overlay -->
     @if (loading()) {
@@ -110,15 +46,15 @@
                         <div class="column-shell-content">
                             @if (col.cards.length === 0) {
                                 <div class="empty-column-container">
-                                    <button
-                                        matButton="outlined"
-                                        type="button"
+                                    <app-button
+                                        variant="secondary"
+                                        icon="add"
                                         class="empty-column-add-button"
-                                        disabled
+                                        [disabled]="true"
+                                        [fullWidth]="true"
                                     >
-                                        <mat-icon matButtonIcon>add</mat-icon>
-                                        <span>Karte hinzufügen</span>
-                                    </button>
+                                        Karte hinzufügen
+                                    </app-button>
                                     <span class="empty-column-hint">
                                         Karten können bald angelegt werden
                                     </span>
@@ -148,14 +84,14 @@
                     Das angeforderte Board existiert nicht oder du hast keine
                     Zugriffsberechtigung.
                 </p>
-                <button
-                    matButton="outlined"
+                <app-button
+                    variant="secondary"
+                    icon="arrow_back"
                     class="navigate-back-button"
                     (click)="navigateBack()"
                 >
-                    <mat-icon matButtonIcon>arrow_back</mat-icon>
-                    <span>Zurück zur Übersicht</span>
-                </button>
+                    Zurück zur Übersicht
+                </app-button>
             </div>
         }
     </div>

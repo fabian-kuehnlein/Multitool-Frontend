@@ -11,12 +11,14 @@ import { MatDialog } from '@angular/material/dialog';
 import { UI_MODULES } from '../../../../shared/utilities/material-ui';
 import { MediaService } from '../../../../core/services/media.service';
 import { SidenavComponent } from '../../../../core/layout/sidenav/sidenav.component';
+import { ButtonComponent } from '../../../../shared/ui/button.component';
+import { ToolbarComponent } from '../../../../shared/ui/toolbar.component';
 import { KanbanService } from '../../services/kanban.service';
 
 @Component({
     selector: 'app-board',
     standalone: true,
-    imports: [CommonModule, UI_MODULES],
+    imports: [CommonModule, UI_MODULES, ToolbarComponent, ButtonComponent],
     templateUrl: './board.component.html',
     styleUrl: './board.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
