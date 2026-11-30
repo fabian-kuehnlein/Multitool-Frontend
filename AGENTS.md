@@ -58,7 +58,6 @@ Angular 22 frontend for the Multitool app. Standalone components (no NgModules),
 - Staged features register their lazy routes with minimal standalone page shells in the basis package so typecheck stays green; later packages fill the shells (see `03-project-structure.md` + `07-routing-and-auth.md`).
 - Every page component lives in its own folder `pages/<page>/`. Children used by one page only go in `pages/<page>/components/`, children used by two or more pages in `pages/components/` (see `03-project-structure.md` + `11-code-organization-and-splitting.md`).
 - Payloads/responses mirroring backend records keep the backend name (`CreateBoardRequest`, `BoardModel`) — no local `Dto` suffix (see `02-naming-conventions.md` + `06-http-and-models.md`).
-- Kanban routes: `/kanban` (board overview), `/kanban/board/:boardId` (board), `/kanban/board/:boardId/config` (owner config). `AppModule.KANBAN` is in `CATEGORY_CAPABLE_MODULES`.
 
 ## Deploy
 

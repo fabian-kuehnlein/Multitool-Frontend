@@ -1,0 +1,100 @@
+<h2 mat-dialog-title class="dialog-title">
+    @if (isColumn) {
+        Spalte einfügen
+    } @else if (isEdit) {
+        Karte bearbeiten
+    } @else {
+        Karte erstellen
+    }
+</h2>
+
+<mat-dialog-content class="dialog-content">
+    @if (isCard && !isEdit && columnName) {
+        <p class="dialog-context-label">
+            Neue Karte in <strong>{{ columnName }}</strong>
+        </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="item-form">
+        <mat-form-field appearance="outline" class="full-width-field">
+            <mat-label>
+                @if (isColumn) {
+                    Spaltenname
+                } @else {
+                    Titel
+                }
+            </mat-label>
+            <input
+                matInput
+                formControlName="title"
+                [placeholder]="titlePlaceholder"
+                [attr.maxlength]="maxTitleLength"
+                cdkFocusInitial
+            />
+            @if (form.controls.title.hasError('required')) {
+                <mat-error>
+                    @if (isColumn) {
+                        Spaltenname ist erforderlich
+                    } @else {
+                        Titel ist erforderlich
+                    }
+                </mat-error>
+            }
+            @if (form.controls.title.hasError('maxlength')) {
+                <mat-error>Maximal {{ maxTitleLength }} Zeichen erlaubt</mat-error>
+            }
+        </mat-form-field>
+
+        @if (isCard) {
+            <mat-form-field appearance="outline" class="full-width-field">
+                <mat-label>Beschreibung</mat-label>
+                <textarea
+                    matInput
+                    formControlName="description"
+                    rows="4"
+                    placeholder="Weitere Details zur Karte"
+                ></textarea>
+                <mat-hint align="end">
+                    {{ form.controls.description.value.length }} / {{ maxDescriptionLength }}
+                </mat-hint>
+                @if (form.controls.description.hasError('maxlength')) {
+                    <mat-error>Maximal {{ maxDescriptionLength }} Zeichen erlaubt</mat-error>
+                }
+            </mat-form-field>
+        }
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions">
+    @if (isEdit) {
+        <app-button
+            variant="danger"
+            icon="delete"
+            class="delete-button"
+            [fullWidth]="isMobile()"
+            (click)="onDelete()"
+        >
+            Löschen
+        </app-button>
+    }
+    <div class="dialog-actions-primary">
+        <app-button
+            variant="text"
+            class="cancel-button"
+            [fullWidth]="isMobile()"
+            (click)="onCancel()"
+        >
+            Abbrechen
+        </app-button>
+        <app-button
+            variant="primary"
+            icon="save"
+            class="save-button"
+            [fullWidth]="isMobile()"
+            [disabled]="form.invalid"
+            (click)="onSubmit()"
+        >
+            Speichern
+        </app-button>
+    </div>
+</mat-dialog-actions>

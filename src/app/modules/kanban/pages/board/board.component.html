@@ -26,55 +26,36 @@
         }
     </app-toolbar>
 
-    <!-- Loading Overlay -->
     @if (loading()) {
         <div class="page-loading-overlay">
             <mat-spinner diameter="48"></mat-spinner>
         </div>
     }
 
-    <!-- Board Content Area -->
     <div class="board-content-container">
-        @if (board() && columns().length > 0) {
-            <div class="board-columns-container">
-                @for (col of columns(); track col.id) {
-                    <div class="column-shell">
-                        <div class="column-shell-header">
-                            <span class="column-name-label">{{ col.name }}</span>
-                            <span class="column-card-count-badge">{{ col.cards.length }}</span>
-                        </div>
-                        <div class="column-shell-content">
-                            @if (col.cards.length === 0) {
-                                <div class="empty-column-container">
-                                    <app-button
-                                        variant="secondary"
-                                        icon="add"
-                                        class="empty-column-add-button"
-                                        [disabled]="true"
-                                        [fullWidth]="true"
-                                    >
-                                        Karte hinzufügen
-                                    </app-button>
-                                    <span class="empty-column-hint">
-                                        Karten können bald angelegt werden
-                                    </span>
-                                </div>
-                            } @else {
-                                @for (card of col.cards; track card.id) {
-                                    <div class="card-shell">
-                                        <span class="card-title-label">{{ card.title }}</span>
-                                    </div>
-                                }
-                            }
-                        </div>
-                    </div>
-                }
-            </div>
-        } @else if (board() && columns().length === 0 && !loading()) {
-            <div class="empty-board-container">
-                <mat-icon class="empty-board-icon">view_column</mat-icon>
-                <h2 class="empty-board-title">Keine Spalten vorhanden</h2>
-                <p class="empty-board-message">Dieses Board hat noch keine Spalten.</p>
+        @if (board() && !loading()) {
+            <div class="board-columns-container" cdkDropListGroup>
+                <div
+                    class="board-columns-list"
+                    cdkDropList
+                    cdkDropListOrientation="horizontal"
+                    [cdkDropListData]="columns()"
+                    [cdkDropListEnterPredicate]="canDropColumn"
+                    (cdkDropListDropped)="onColumnDropped($event)"
+                >
+                    @for (column of columns(); track column.id) {
+                        <app-kanban-column
+                            [column]="column"
+                            [cardListIds]="cardListIds()"
+                            (cardDropped)="onCardDropped($event)"
+                            (addCardRequested)="onAddCardRequested($event)"
+                            (cardEditRequested)="onCardEditRequested($event)"
+                            (insertColumnRequested)="onInsertColumnRequested($event)"
+                            (renameRequested)="onColumnRenameRequested($event)"
+                            (deleteRequested)="onColumnDeleteRequested($event)"
+                        />
+                    }
+                </div>
             </div>
         } @else if (!board() && !loading()) {
             <div class="empty-board-container">

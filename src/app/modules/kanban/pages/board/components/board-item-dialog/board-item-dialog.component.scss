@@ -1,0 +1,66 @@
+@use "../../../../../../../styles/breakpoints" as bp;
+
+:host {
+    display: block;
+}
+
+.dialog-title {
+    margin: 0 0 16px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.dialog-content {
+    padding-top: 8px;
+    overflow-y: visible;
+}
+
+.dialog-context-label {
+    margin: 0 0 12px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.item-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.full-width-field {
+    width: 100%;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 24px;
+    margin: 0;
+}
+
+.dialog-actions-primary {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+
+    @include bp.mobile {
+        width: 100%;
+        margin-left: 0;
+        flex-wrap: wrap;
+    }
+}
+
+@include bp.mobile {
+    .dialog-actions {
+        flex-wrap: wrap;
+    }
+
+    .delete-button,
+    .cancel-button,
+    .save-button {
+        width: 100%;
+    }
+}

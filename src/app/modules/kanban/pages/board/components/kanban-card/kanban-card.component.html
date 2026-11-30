@@ -1,0 +1,16 @@
+<div
+    class="kanban-card-shell"
+    role="button"
+    tabindex="0"
+    (click)="onEdit()"
+    (keydown.enter)="onEdit()"
+    (keydown.space)="$event.preventDefault(); onEdit()"
+>
+    <div class="card-header-row">
+        <span class="card-title-label">{{ card().title }}</span>
+    </div>
+
+    @if (card().description) {
+        <p class="card-description-label">{{ card().description }}</p>
+    }
+</div>

@@ -85,6 +85,16 @@ src/
   - `pages/board-config/`: Owner-only configuration (`/kanban/board/:boardId/config`) with sections for metadata, category whitelist, and members.
   - Every routed page of a feature keeps the module-switch (home) button reachable — in its toolbar, and in the shared mobile FAB bar when the toolbar has no home action. Subpages must not trap the user in one view.
   - Routed detail pages show the record name as a centered toolbar title with a labeled back button next to the module switch; compact metadata sits in a separate info bar below the toolbar.
+  - Page-only DnD children live next to the routed page, e.g. `pages/board/components/kanban-column/`, `pages/board/components/kanban-card/` and a co-located `board-item-dialog/` + `board-item-dialog-form.service.ts`.
+  - A dialog that serves several entity kinds on one page gets a neutral name (`board-item-dialog`), a discriminated `Data`/`Result` union, and one form service that applies kind-specific validators.
+
+## Drag & drop layout
+
+For CDK drag & drop on a board-like page:
+
+- The page owns a single horizontal `cdkDropList` for the top-level items, wrapped in `cdkDropListGroup` so nested child lists do not connect accidentally. Dragging a top-level item is only possible through a `cdkDragHandle` in its header.
+- Each top-level item component owns the vertical `cdkDropList` for its own children. Connect these child lists explicitly by their stable ids and emit drops together with the owning item; the page maps the drop to a service call.
+- Pure index math (moving an item between lists, reordering top-level items, applying positions) belongs in the feature's `logic/` folder. The state service applies it optimistically and reloads data on failure (see [05-state-and-services.md](./05-state-and-services.md#optimistic-updates)).
 
 ## When adding a new feature
 

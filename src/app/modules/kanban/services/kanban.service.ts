@@ -1,7 +1,16 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpContext } from '@angular/common/http';
-import { finalize, Observable, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, Observable, switchMap, tap } from 'rxjs';
+import { SKIP_HTTP_ERROR_SNACKBAR } from '../../../core/interceptors/http-error.interceptor';
+import { SnackbarService } from '../../../core/services/snackbar.service';
 import { DateUtil } from '../../../shared/utilities/date.util';
+import {
+    applyColumnPositions,
+    ColumnInsertPlacement,
+    insertColumnRelative,
+    moveCardBetweenColumns,
+    reorderColumns,
+} from '../logic/board-drag-drop.logic';
 import {
     BoardMemberModel,
     BoardModel,
@@ -21,6 +30,11 @@ import { KanbanHttpService } from './kanban-http.service';
 })
 export class KanbanService {
     private readonly httpService = inject(KanbanHttpService);
+    private readonly snackbar = inject(SnackbarService);
+    private readonly skipErrorSnackbarContext = new HttpContext().set(
+        SKIP_HTTP_ERROR_SNACKBAR,
+        true,
+    );
 
     // State Signals
     private readonly _boards = signal<BoardOverviewModel[]>([]);
@@ -123,6 +137,40 @@ export class KanbanService {
             .pipe(tap(() => this.loadBoard(boardId)));
     }
 
+    insertColumn(
+        boardId: number,
+        name: string,
+        referenceColumnId: number,
+        placement: ColumnInsertPlacement,
+        context?: HttpContext,
+    ): Observable<void> {
+        return this.httpService.createColumn(boardId, name, context).pipe(
+            switchMap(() => this.httpService.getBoard(boardId)),
+            switchMap((board) => {
+                this._currentBoard.set(board);
+                if (board.columns.length === 0) {
+                    return EMPTY;
+                }
+
+                const newColumn = board.columns.reduce((latest, column) =>
+                    column.position > latest.position ? column : latest,
+                );
+                const ordered = insertColumnRelative(
+                    board.columns,
+                    newColumn.id,
+                    referenceColumnId,
+                    placement,
+                );
+                const positions: Record<number, number> = {};
+                for (const column of ordered) {
+                    positions[column.id] = column.position;
+                }
+
+                return this.updateColumnOrder(boardId, positions, context);
+            }),
+        );
+    }
+
     updateColumn(
         columnId: number,
         name: string,
@@ -138,9 +186,44 @@ export class KanbanService {
         positions: Record<number, number>,
         context?: HttpContext,
     ): Observable<void> {
+        const board = this._currentBoard();
+        if (board?.id === boardId) {
+            this._currentBoard.set({
+                ...board,
+                columns: applyColumnPositions(board.columns, positions),
+            });
+        }
+
         return this.httpService
-            .updateColumnOrder(boardId, positions, context)
-            .pipe(tap(() => this.loadBoard(boardId)));
+            .updateColumnOrder(boardId, positions, context ?? this.skipErrorSnackbarContext)
+            .pipe(
+                tap(() => this.loadBoard(boardId)),
+                catchError(() => {
+                    this.loadBoard(boardId);
+                    this.snackbar.openError(
+                        'Die Spaltenreihenfolge konnte nicht gespeichert werden. Das Board wurde neu geladen.',
+                    );
+                    return EMPTY;
+                }),
+            );
+    }
+
+    moveColumn(
+        previousIndex: number,
+        currentIndex: number,
+        context?: HttpContext,
+    ): Observable<void> {
+        const board = this._currentBoard();
+        if (!board) {
+            return EMPTY;
+        }
+
+        const columns = reorderColumns(board.columns, previousIndex, currentIndex);
+        const positions: Record<number, number> = {};
+        for (const column of columns) {
+            positions[column.id] = column.position;
+        }
+        return this.updateColumnOrder(board.id, positions, context);
     }
 
     deleteColumn(columnId: number, context?: HttpContext): Observable<void> {
@@ -184,9 +267,42 @@ export class KanbanService {
         dto: MoveCardRequest,
         context?: HttpContext,
     ): Observable<void> {
+        const board = this._currentBoard();
+        if (board) {
+            const sourceColumn = board.columns.find((column) =>
+                column.cards.some((card) => card.id === cardId),
+            );
+            const sourceIndex = sourceColumn?.cards.findIndex((card) => card.id === cardId);
+            if (
+                sourceColumn?.id === dto.targetColumnId &&
+                sourceIndex === dto.position
+            ) {
+                return EMPTY;
+            }
+
+            this._currentBoard.set({
+                ...board,
+                columns: moveCardBetweenColumns(
+                    board.columns,
+                    cardId,
+                    dto.targetColumnId,
+                    dto.position,
+                ),
+            });
+        }
+
         return this.httpService
-            .moveCard(cardId, dto, context)
-            .pipe(tap(() => this.reloadCurrentBoard()));
+            .moveCard(cardId, dto, context ?? this.skipErrorSnackbarContext)
+            .pipe(
+                tap(() => this.reloadCurrentBoard()),
+                catchError(() => {
+                    this.reloadCurrentBoard();
+                    this.snackbar.openError(
+                        'Die Karte konnte nicht verschoben werden. Das Board wurde neu geladen.',
+                    );
+                    return EMPTY;
+                }),
+            );
     }
 
     setCardCategories(
