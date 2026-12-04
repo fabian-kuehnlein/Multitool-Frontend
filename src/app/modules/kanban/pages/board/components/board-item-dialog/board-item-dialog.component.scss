@@ -12,8 +12,8 @@
 }
 
 .dialog-content {
-    padding-top: 8px;
-    overflow-y: visible;
+    padding-top: 16px;
+    overflow-y: auto;
 }
 
 .dialog-context-label {
@@ -29,6 +29,32 @@
 
 .full-width-field {
     width: 100%;
+}
+
+.category-selection-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.category-section-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.category-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.category-color-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    vertical-align: middle;
 }
 
 .dialog-actions {

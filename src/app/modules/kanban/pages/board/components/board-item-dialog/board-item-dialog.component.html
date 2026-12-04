@@ -61,6 +61,28 @@
                     <mat-error>Maximal {{ maxDescriptionLength }} Zeichen erlaubt</mat-error>
                 }
             </mat-form-field>
+
+            @if (categories.length > 0) {
+                <div class="category-selection-section">
+                    <span class="category-section-label">Kategorien</span>
+                    <mat-chip-listbox
+                        class="category-chip-list"
+                        [formControl]="form.controls.categoryIds"
+                        aria-label="Kategorien auswählen"
+                        multiple
+                    >
+                        @for (category of categories; track category.id) {
+                            <mat-chip-option [value]="category.id">
+                                <span
+                                    class="category-color-dot"
+                                    [style.background-color]="category.color"
+                                ></span>
+                                {{ category.name }}
+                            </mat-chip-option>
+                        }
+                    </mat-chip-listbox>
+                </div>
+            }
         }
     </form>
 </mat-dialog-content>

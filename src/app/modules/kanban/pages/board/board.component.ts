@@ -11,6 +11,7 @@ import { HttpContext } from '@angular/common/http';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { switchMap } from 'rxjs';
 import { SKIP_HTTP_ERROR_SNACKBAR } from '../../../../core/interceptors/http-error.interceptor';
 import { MediaService } from '../../../../core/services/media.service';
 import { SidenavComponent } from '../../../../core/layout/sidenav/sidenav.component';
@@ -20,6 +21,7 @@ import { ButtonComponent } from '../../../../shared/ui/button.component';
 import { ToolbarComponent } from '../../../../shared/ui/toolbar.component';
 import { UI_MODULES } from '../../../../shared/utilities/material-ui';
 import { canDropColumn, ColumnInsertPlacement } from '../../logic/board-drag-drop.logic';
+import { haveCategoryIdsChanged } from '../../logic/category-selection.logic';
 import { KanbanService } from '../../services/kanban.service';
 import {
     CardModel,
@@ -70,6 +72,7 @@ export class BoardComponent implements OnInit {
     readonly board = this.kanbanService.currentBoard;
     readonly isOwner = this.kanbanService.isCurrentBoardOwner;
     readonly columns = this.kanbanService.columns;
+    readonly categories = this.kanbanService.categories;
     readonly members = this.kanbanService.members;
     readonly loading = this.kanbanService.loading;
     readonly cardListIds = computed(() =>
@@ -130,19 +133,20 @@ export class BoardComponent implements OnInit {
 
     onAddCardRequested(column: ColumnModel): void {
         this.openBoardItemDialog({
-            kind: 'card',
+            type: 'card',
             columnId: column.id,
             columnName: column.name,
+            categories: this.categories(),
         });
     }
 
     onCardEditRequested(card: CardModel): void {
-        this.openBoardItemDialog({ kind: 'card', card });
+        this.openBoardItemDialog({ type: 'card', card, categories: this.categories() });
     }
 
     onInsertColumnRequested(event: ColumnInsertEvent): void {
         this.openBoardItemDialog({
-            kind: 'column',
+            type: 'column',
             referenceColumnId: event.column.id,
             placement: event.placement,
         });
@@ -197,7 +201,7 @@ export class BoardComponent implements OnInit {
                 return;
             }
 
-            if (result.kind === 'column') {
+            if (result.type === 'column') {
                 this.insertColumn(
                     result.name,
                     result.referenceColumnId,
@@ -211,7 +215,7 @@ export class BoardComponent implements OnInit {
                     this.createCard(result.request);
                     break;
                 case 'update':
-                    this.updateCard(result.cardId, result.request);
+                    this.updateCard(result.cardId, result.request, result.categoryIds);
                     break;
                 case 'delete':
                     this.confirmDeleteCardById(result.cardId);
@@ -258,13 +262,36 @@ export class BoardComponent implements OnInit {
             });
     }
 
-    private updateCard(cardId: number, request: UpdateCardRequest): void {
-        this.kanbanService
-            .updateCard(cardId, request, this.skipErrorSnackbarContext)
-            .subscribe({
-                next: () => this.snackbar.openSuccess('Karte aktualisiert'),
-                error: () => this.snackbar.openError('Karte konnte nicht aktualisiert werden.'),
-            });
+    private updateCard(
+        cardId: number,
+        request: UpdateCardRequest,
+        categoryIds: number[],
+    ): void {
+        const currentIds =
+            this.columns()
+                .flatMap((column) => column.cards)
+                .find((card) => card.id === cardId)?.categoryIds ?? [];
+        const update$ = this.kanbanService.updateCard(
+            cardId,
+            request,
+            this.skipErrorSnackbarContext,
+        );
+        const save$ = haveCategoryIdsChanged(currentIds, categoryIds, this.categories())
+            ? update$.pipe(
+                  switchMap(() =>
+                      this.kanbanService.setCardCategories(
+                          cardId,
+                          { categoryIds },
+                          this.skipErrorSnackbarContext,
+                      ),
+                  ),
+              )
+            : update$;
+
+        save$.subscribe({
+            next: () => this.snackbar.openSuccess('Karte aktualisiert'),
+            error: () => this.snackbar.openError('Karte konnte nicht aktualisiert werden.'),
+        });
     }
 
     private confirmDeleteCardById(cardId: number): void {

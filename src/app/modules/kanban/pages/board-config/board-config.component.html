@@ -136,47 +136,40 @@
 
                     <mat-divider class="section-divider"></mat-divider>
 
-                    <!-- Add Category Form -->
-                    <div class="add-category-container">
-                        @if (availableCategories().length > 0) {
-                            <div class="add-category-row">
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="category-select-field"
-                                    subscriptSizing="dynamic"
+                    <div class="category-selection-container">
+                        @if (kanbanCategories().length > 0) {
+                            <mat-form-field
+                                appearance="outline"
+                                class="category-select-field"
+                                subscriptSizing="dynamic"
+                            >
+                                <mat-label>Kategorien für dieses Board</mat-label>
+                                <mat-select
+                                    multiple
+                                    [value]="selectedCategoryIds()"
+                                    (selectionChange)="onCategorySelectionChange($event.value)"
+                                    (closed)="onCategorySelectionClosed()"
                                 >
-                                    <mat-label>Kategorie auswählen</mat-label>
-                                    <mat-select
-                                        [value]="selectedCategoryIdToAdd()"
-                                        (selectionChange)="selectedCategoryIdToAdd.set($event.value)"
-                                    >
-                                        @for (cat of availableCategories(); track cat.id) {
-                                            <mat-option [value]="cat.id">
-                                                <div class="select-option-content">
-                                                    <span
-                                                        class="category-color-dot"
-                                                        [style.background-color]="cat.color"
-                                                    ></span>
-                                                    <span>{{ cat.name }}</span>
-                                                </div>
-                                            </mat-option>
-                                        }
-                                    </mat-select>
-                                </mat-form-field>
-
-                                <app-button
-                                    variant="primary"
-                                    icon="add"
-                                    type="button"
-                                    class="add-category-button"
-                                    [fullWidth]="mediaService.isMobile()"
-                                    [disabled]="selectedCategoryIdToAdd() === null"
-                                    (click)="onAddCategory()"
-                                >
-                                    Hinzufügen
-                                </app-button>
-                            </div>
-                        } @else if (kanbanCategories().length === 0) {
+                                    @for (cat of kanbanCategories(); track cat.id) {
+                                        <mat-option [value]="cat.id">
+                                            <div class="select-option-content">
+                                                <span
+                                                    class="category-color-dot"
+                                                    [style.background-color]="cat.color"
+                                                ></span>
+                                                <span>{{ cat.name }}</span>
+                                            </div>
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                                <mat-hint>
+                                    Mehrfachauswahl; Änderungen werden beim Schließen gespeichert.
+                                </mat-hint>
+                            </mat-form-field>
+                        } @else {
+                            <p class="category-settings-hint">
+                                Für Kanban sind noch keine Kategorien freigeschaltet.
+                            </p>
                             <app-button
                                 variant="secondary"
                                 icon="category"
@@ -187,10 +180,6 @@
                             >
                                 Kategorien in Einstellungen verwalten
                             </app-button>
-                        } @else {
-                            <p class="all-categories-added-hint">
-                                Alle für Kanban freigeschalteten Kategorien sind bereits auf diesem Board aktiv.
-                            </p>
                         }
                     </div>
                 </mat-card-content>

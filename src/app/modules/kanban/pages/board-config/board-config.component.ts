@@ -54,7 +54,8 @@ export class BoardConfigComponent implements OnInit {
         () => `Board-Konfiguration: ${this.board()?.name ?? 'Board'}`,
     );
 
-    readonly selectedCategoryIdToAdd = signal<number | null>(null);
+    readonly selectedCategoryIds = signal<number[]>([]);
+    private readonly hasPendingCategorySelectionChange = signal(false);
     protected readonly maxDescriptionLength = KANBAN_CONFIG.maxDescriptionLength;
 
     readonly boardForm = this.fb.nonNullable.group({
@@ -67,11 +68,6 @@ export class BoardConfigComponent implements OnInit {
     });
 
     protected readonly kanbanCategories = this.categoryService.categoriesForModule(AppModule.KANBAN);
-
-    protected readonly availableCategories = computed(() => {
-        const whitelistedIds = new Set(this.categories().map((c) => c.id));
-        return this.kanbanCategories().filter((c) => !whitelistedIds.has(c.id));
-    });
 
     constructor() {
         effect(() => {
@@ -94,6 +90,12 @@ export class BoardConfigComponent implements OnInit {
                     name: current.name,
                     description: current.description ?? '',
                 });
+            }
+
+            if (!this.hasPendingCategorySelectionChange()) {
+                this.selectedCategoryIds.set(
+                    current.categories.map((category) => category.id),
+                );
             }
         });
     }
@@ -191,19 +193,39 @@ export class BoardConfigComponent implements OnInit {
         });
     }
 
-    onAddCategory(): void {
-        const categoryId = this.selectedCategoryIdToAdd();
-        const id = this.boardId();
-        if (categoryId === null || id === null) {
+    onCategorySelectionChange(categoryIds: number[]): void {
+        this.selectedCategoryIds.set(categoryIds);
+        this.hasPendingCategorySelectionChange.set(true);
+    }
+
+    onCategorySelectionClosed(): void {
+        if (!this.hasPendingCategorySelectionChange()) {
             return;
         }
 
-        this.kanbanService.addBoardCategory(id, categoryId).subscribe({
-            next: () => {
-                this.selectedCategoryIdToAdd.set(null);
-                this.snackbar.openSuccess('Kategorie freigeschaltet');
-            },
-        });
+        const id = this.boardId();
+        if (id === null) {
+            this.hasPendingCategorySelectionChange.set(false);
+            return;
+        }
+
+        const currentIds = this.categories().map((category) => category.id);
+        const selectedIds = this.selectedCategoryIds();
+        const hasChanges =
+            currentIds.length !== selectedIds.length ||
+            selectedIds.some((categoryId) => !currentIds.includes(categoryId));
+
+        this.hasPendingCategorySelectionChange.set(false);
+        if (!hasChanges) {
+            return;
+        }
+
+        this.kanbanService
+            .setBoardCategories(id, { categoryIds: selectedIds })
+            .subscribe({
+                next: () => this.snackbar.openSuccess('Kategorien aktualisiert'),
+                error: () => this.kanbanService.loadBoard(id),
+            });
     }
 
     onRemoveCategory(categoryId: number): void {
@@ -212,11 +234,16 @@ export class BoardConfigComponent implements OnInit {
             return;
         }
 
-        this.kanbanService.removeBoardCategory(id, categoryId).subscribe({
-            next: () => {
-                this.snackbar.openSuccess('Kategorie entfernt');
-            },
-        });
+        const selectedIds = this.selectedCategoryIds().filter((idValue) => idValue !== categoryId);
+        this.selectedCategoryIds.set(selectedIds);
+        this.hasPendingCategorySelectionChange.set(false);
+
+        this.kanbanService
+            .setBoardCategories(id, { categoryIds: selectedIds })
+            .subscribe({
+                next: () => this.snackbar.openSuccess('Kategorie entfernt'),
+                error: () => this.kanbanService.loadBoard(id),
+            });
     }
 
     onAddMember(): void {

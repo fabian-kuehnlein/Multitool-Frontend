@@ -42,3 +42,33 @@
     color: var(--text-secondary);
     overflow-wrap: anywhere;
 }
+
+.card-categories-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    background-color: var(--bg-muted);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: var(--text-primary);
+}
+
+.category-color-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.category-name-label {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}

@@ -15,6 +15,7 @@ import { UI_MODULES } from '../../../../../../shared/utilities/material-ui';
 import { ColumnInsertPlacement } from '../../../../logic/board-drag-drop.logic';
 import {
     CardModel,
+    CategoryModel,
     CreateCardRequest,
     UpdateCardRequest,
 } from '../../../../models';
@@ -22,14 +23,15 @@ import { KANBAN_CONFIG } from '../../../../utilities/kanban.config';
 import { BoardItemDialogFormService } from './board-item-dialog-form.service';
 
 export interface CardItemDialogData {
-    kind: 'card';
+    type: 'card';
     columnId?: number;
     columnName?: string;
     card?: CardModel;
+    categories: CategoryModel[];
 }
 
 export interface ColumnItemDialogData {
-    kind: 'column';
+    type: 'column';
     referenceColumnId: number;
     placement: ColumnInsertPlacement;
 }
@@ -37,11 +39,17 @@ export interface ColumnItemDialogData {
 export type BoardItemDialogData = CardItemDialogData | ColumnItemDialogData;
 
 export type BoardItemDialogResult =
-    | { kind: 'card'; mode: 'create'; request: CreateCardRequest }
-    | { kind: 'card'; mode: 'update'; cardId: number; request: UpdateCardRequest }
-    | { kind: 'card'; mode: 'delete'; cardId: number }
+    | { type: 'card'; mode: 'create'; request: CreateCardRequest }
     | {
-          kind: 'column';
+          type: 'card';
+          mode: 'update';
+          cardId: number;
+          request: UpdateCardRequest;
+          categoryIds: number[];
+      }
+    | { type: 'card'; mode: 'delete'; cardId: number }
+    | {
+          type: 'column';
           mode: 'create';
           name: string;
           referenceColumnId: number;
@@ -64,10 +72,11 @@ export class BoardItemDialogComponent implements OnInit {
     protected readonly formService = inject(BoardItemDialogFormService);
 
     readonly form = this.formService.form;
-    protected readonly isColumn = this.data.kind === 'column';
-    protected readonly isCard = this.data.kind === 'card';
-    protected readonly isEdit = this.data.kind === 'card' && this.data.card !== undefined;
-    protected readonly columnName = this.data.kind === 'card' ? this.data.columnName : undefined;
+    protected readonly isColumn = this.data.type === 'column';
+    protected readonly isCard = this.data.type === 'card';
+    protected readonly isEdit = this.data.type === 'card' && this.data.card !== undefined;
+    protected readonly columnName = this.data.type === 'card' ? this.data.columnName : undefined;
+    protected readonly categories: CategoryModel[] = this.data.type === 'card' ? this.data.categories : [];
     protected readonly isMobile = this.mediaService.isMobile;
     protected readonly maxTitleLength = this.isColumn
         ? KANBAN_CONFIG.maxColumnNameLength
@@ -78,7 +87,7 @@ export class BoardItemDialogComponent implements OnInit {
         : 'z. B. Entwurf prüfen';
 
     ngOnInit(): void {
-        this.formService.init(this.data);
+        this.formService.initializeForm(this.data);
     }
 
     onSubmit(): void {
@@ -86,9 +95,9 @@ export class BoardItemDialogComponent implements OnInit {
             return;
         }
 
-        if (this.data.kind === 'column') {
+        if (this.data.type === 'column') {
             this.dialogRef.close({
-                kind: 'column',
+                type: 'column',
                 mode: 'create',
                 name: this.formService.getColumnName(),
                 referenceColumnId: this.data.referenceColumnId,
@@ -99,10 +108,11 @@ export class BoardItemDialogComponent implements OnInit {
 
         if (this.data.card) {
             this.dialogRef.close({
-                kind: 'card',
+                type: 'card',
                 mode: 'update',
                 cardId: this.data.card.id,
-                request: this.formService.getUpdateCardData(),
+                request: this.formService.getUpdateCardRequest(),
+                categoryIds: this.formService.getSelectedCategoryIds(),
             } satisfies BoardItemDialogResult);
             return;
         }
@@ -112,18 +122,18 @@ export class BoardItemDialogComponent implements OnInit {
         }
 
         this.dialogRef.close({
-            kind: 'card',
+            type: 'card',
             mode: 'create',
-            request: this.formService.getCreateCardData(this.data.columnId),
+            request: this.formService.getCreateCardRequest(this.data.columnId),
         } satisfies BoardItemDialogResult);
     }
 
     onDelete(): void {
-        if (this.data.kind !== 'card' || !this.data.card) {
+        if (this.data.type !== 'card' || !this.data.card) {
             return;
         }
         this.dialogRef.close({
-            kind: 'card',
+            type: 'card',
             mode: 'delete',
             cardId: this.data.card.id,
         } satisfies BoardItemDialogResult);

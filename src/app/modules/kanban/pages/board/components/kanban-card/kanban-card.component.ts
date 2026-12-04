@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UI_MODULES } from '../../../../../../shared/utilities/material-ui';
-import { CardModel } from '../../../../models';
+import { filterCategoriesByIds } from '../../../../logic/category-selection.logic';
+import { CardModel, CategoryModel } from '../../../../models';
 
 @Component({
     selector: 'app-kanban-card',
@@ -13,7 +14,12 @@ import { CardModel } from '../../../../models';
 })
 export class KanbanCardComponent {
     readonly card = input.required<CardModel>();
+    readonly categories = input<CategoryModel[]>([]);
     readonly editRequested = output<CardModel>();
+
+    protected readonly visibleCategories = computed(() =>
+        filterCategoriesByIds(this.categories(), this.card().categoryIds),
+    );
 
     onEdit(): void {
         this.editRequested.emit(this.card());

@@ -4,7 +4,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { IconButtonComponent } from '../../../../../../shared/ui/icon-button.component';
 import { UI_MODULES } from '../../../../../../shared/utilities/material-ui';
 import { canDropCard, ColumnInsertPlacement } from '../../../../logic/board-drag-drop.logic';
-import { CardModel, ColumnModel } from '../../../../models';
+import { CardModel, CategoryModel, ColumnModel } from '../../../../models';
 import { KANBAN_CONFIG } from '../../../../utilities/kanban.config';
 import { KanbanCardComponent } from '../kanban-card/kanban-card.component';
 
@@ -34,6 +34,7 @@ export interface ColumnRenameEvent {
 export class KanbanColumnComponent {
     readonly column = input.required<ColumnModel>();
     readonly cardListIds = input.required<string[]>();
+    readonly categories = input<CategoryModel[]>([]);
 
     readonly cardDropped = output<CardDropEvent>();
     readonly addCardRequested = output<ColumnModel>();

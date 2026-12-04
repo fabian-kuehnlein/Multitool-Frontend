@@ -47,6 +47,7 @@
                         <app-kanban-column
                             [column]="column"
                             [cardListIds]="cardListIds()"
+                            [categories]="categories()"
                             (cardDropped)="onCardDropped($event)"
                             (addCardRequested)="onAddCardRequested($event)"
                             (cardEditRequested)="onCardEditRequested($event)"

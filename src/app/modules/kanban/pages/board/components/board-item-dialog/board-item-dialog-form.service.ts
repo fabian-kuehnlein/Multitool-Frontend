@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { CardModel, CreateCardRequest, UpdateCardRequest } from '../../../../models';
+import { filterCategoriesByIds } from '../../../../logic/category-selection.logic';
+import { CreateCardRequest, UpdateCardRequest } from '../../../../models';
 import { KANBAN_CONFIG } from '../../../../utilities/kanban.config';
 import type { BoardItemDialogData } from './board-item-dialog.component';
 
@@ -11,11 +12,12 @@ export class BoardItemDialogFormService {
     readonly form = this.fb.nonNullable.group({
         title: ['', [Validators.required]],
         description: ['', [Validators.maxLength(KANBAN_CONFIG.maxCardDescriptionLength)]],
+        categoryIds: [[] as number[]],
     });
 
-    init(data: BoardItemDialogData): void {
+    initializeForm(data: BoardItemDialogData): void {
         const maxTitleLength =
-            data.kind === 'column'
+            data.type === 'column'
                 ? KANBAN_CONFIG.maxColumnNameLength
                 : KANBAN_CONFIG.maxCardTitleLength;
 
@@ -26,29 +28,41 @@ export class BoardItemDialogFormService {
         this.form.controls.title.updateValueAndValidity();
         this.form.controls.description.updateValueAndValidity();
 
-        const card = data.kind === 'card' ? data.card : undefined;
+        let selectedCategoryIds: number[] = [];
+        if (data.type === 'card' && data.card) {
+            selectedCategoryIds = filterCategoriesByIds(
+                data.categories,
+                data.card.categoryIds,
+            ).map((category) => category.id);
+        }
+
         this.form.reset({
-            title: card?.title ?? '',
-            description: card?.description ?? '',
+            title: data.type === 'card' ? (data.card?.title ?? '') : '',
+            description: data.type === 'card' ? (data.card?.description ?? '') : '',
+            categoryIds: selectedCategoryIds,
         });
     }
 
-    getCreateCardData(columnId: number): CreateCardRequest {
+    getCreateCardRequest(columnId: number): CreateCardRequest {
         const value = this.form.getRawValue();
         return {
             columnId,
             title: value.title.trim(),
             description: value.description.trim() || null,
-            categoryIds: null,
+            categoryIds: this.getSelectedCategoryIds(),
         };
     }
 
-    getUpdateCardData(): UpdateCardRequest {
+    getUpdateCardRequest(): UpdateCardRequest {
         const value = this.form.getRawValue();
         return {
             title: value.title.trim(),
             description: value.description.trim() || null,
         };
+    }
+
+    getSelectedCategoryIds(): number[] {
+        return [...this.form.controls.categoryIds.value];
     }
 
     getColumnName(): string {

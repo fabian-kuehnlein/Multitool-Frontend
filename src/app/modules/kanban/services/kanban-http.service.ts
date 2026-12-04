@@ -10,6 +10,7 @@ import {
     CreateBoardRequest,
     CreateCardRequest,
     MoveCardRequest,
+    SetBoardCategoriesRequest,
     SetCardCategoriesRequest,
     UpdateBoardRequest,
     UpdateCardRequest,
@@ -127,21 +128,12 @@ export class KanbanHttpService {
         return this.http.put<void>(`${this.apiUrl}/cards/${cardId}/categories`, dto, { context });
     }
 
-    addBoardCategory(
+    setBoardCategories(
         boardId: number,
-        categoryId: number,
+        dto: SetBoardCategoriesRequest,
         context?: HttpContext,
     ): Observable<void> {
-        return this.http.post<void>(
-            `${this.apiUrl}/boards/${boardId}/categories/${categoryId}`, null, { context });
-    }
-
-    removeBoardCategory(
-        boardId: number,
-        categoryId: number,
-        context?: HttpContext,
-    ): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/boards/${boardId}/categories/${categoryId}`, { context });
+        return this.http.put<void>(`${this.apiUrl}/boards/${boardId}/categories`, dto, { context });
     }
 
     getBoardMembers(boardId: number): Observable<BoardMemberModel[]> {

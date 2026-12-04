@@ -13,4 +13,18 @@
     @if (card().description) {
         <p class="card-description-label">{{ card().description }}</p>
     }
+
+    @if (visibleCategories().length > 0) {
+        <div class="card-categories-row">
+            @for (category of visibleCategories(); track category.id) {
+                <span class="category-chip">
+                    <span
+                        class="category-color-dot"
+                        [style.background-color]="category.color"
+                    ></span>
+                    <span class="category-name-label">{{ category.name }}</span>
+                </span>
+            }
+        </div>
+    }
 </div>

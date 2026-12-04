@@ -192,6 +192,10 @@ const dialogRef = this.dialog.open(ConfirmDialogComponent, {
 - The sidenav is opened as a dialog with the active feature name passed as `data`.
 - Extract self-contained sections of a dialog template into child components (`pages/components/<name>/`). See [11-code-organization-and-splitting.md](./11-code-organization-and-splitting.md).
 
+### Category selection in feature dialogs
+
+Features that tag records with categories use the whitelist delivered with their detail model as the only option source. Chips resolve the record's category ids against that whitelist instead of reading global category state; hidden or deleted categories simply disappear from view. The dialog's `<name>-form.service.ts` owns the selected ids and initializes them from the same intersection. When the backend persists tags through a separate endpoint, the page orchestrates that follow-up write after the base update and shows one confirmation message for the whole flow.
+
 ## Reusable form components
 
 - When a group of form fields is needed in several places, extract it into a **shared** component under `shared/components/<name>/` and reuse it like a child component.

@@ -19,6 +19,7 @@ import {
     CreateBoardRequest,
     CreateCardRequest,
     MoveCardRequest,
+    SetBoardCategoriesRequest,
     SetCardCategoriesRequest,
     UpdateBoardRequest,
     UpdateCardRequest,
@@ -315,23 +316,13 @@ export class KanbanService {
             .pipe(tap(() => this.reloadCurrentBoard()));
     }
 
-    addBoardCategory(
+    setBoardCategories(
         boardId: number,
-        categoryId: number,
+        dto: SetBoardCategoriesRequest,
         context?: HttpContext,
     ): Observable<void> {
         return this.httpService
-            .addBoardCategory(boardId, categoryId, context)
-            .pipe(tap(() => this.loadBoard(boardId)));
-    }
-
-    removeBoardCategory(
-        boardId: number,
-        categoryId: number,
-        context?: HttpContext,
-    ): Observable<void> {
-        return this.httpService
-            .removeBoardCategory(boardId, categoryId, context)
+            .setBoardCategories(boardId, dto, context)
             .pipe(tap(() => this.loadBoard(boardId)));
     }
 

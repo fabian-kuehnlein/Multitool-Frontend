@@ -52,7 +52,7 @@ Decide what your change touches, then read the matching file(s):
 | [01-angular-fundamentals.md](./01-angular-fundamentals.md) | Framework basics: Angular 22, standalone, zoneless, change detection, DI, imports, formatting, TypeScript rules |
 | [02-naming-conventions.md](./02-naming-conventions.md) | Detailed naming rules: components, directives/pipes, services, variables, functions, files/folders, enums/interfaces/classes, SCSS classes |
 | [03-project-structure.md](./03-project-structure.md) | Folder layout, where each kind of code lives, adding a new feature, CDK DnD layout |
-| [04-components.md](./04-components.md) | Component conventions, templates, control flow, dialogs, reusable form components, Material usage |
+| [04-components.md](./04-components.md) | Component conventions, templates, control flow, dialogs (incl. category selection), reusable form components, Material usage |
 | [05-state-and-services.md](./05-state-and-services.md) | Signals, state management, state vs. HTTP service split, optimistic updates |
 | [06-http-and-models.md](./06-http-and-models.md) | HTTP services, API base URL, models/DTOs/enums, barrel exports, backend contract |
 | [07-routing-and-auth.md](./07-routing-and-auth.md) | Lazy-loaded routes, guards, JWT interceptor, auth flow |

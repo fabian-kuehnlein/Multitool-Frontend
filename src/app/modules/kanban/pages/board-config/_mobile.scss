@@ -14,13 +14,11 @@
             }
         }
 
-        .add-category-row,
         .add-member-row {
             flex-direction: column;
             align-items: stretch;
             gap: 8px;
 
-            .add-category-button,
             .add-member-button {
                 width: 100%;
             }

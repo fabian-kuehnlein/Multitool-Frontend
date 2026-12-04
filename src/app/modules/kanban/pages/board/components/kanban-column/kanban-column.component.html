@@ -97,6 +97,7 @@
                 cdkDrag
                 [cdkDragData]="card"
                 [card]="card"
+                [categories]="categories()"
                 (editRequested)="cardEditRequested.emit($event)"
             />
         }
