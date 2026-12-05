@@ -35,8 +35,9 @@ Conventions:
 - Model files are named `<name>.model.ts` and may export interfaces, enums and type aliases together.
 - Naming (see [02-naming-conventions.md](./02-naming-conventions.md)):
   - Resource shape: `ItemModel`, `DetailItem`.
-  - Request payloads: `CreateItemDto`, `UpdateItemDto`, `UpsertItemDto`. `CreateXDto`/`UpdateXDto` may extend the create shape (`UpdateItemDto extends CreateItemDto`).
+  - Request payloads: `CreateItemDto`, `UpdateItemDto`, `UpsertItemDto`. `CreateXDto`/`UpdateXDto` may extend the create shape (`UpdateItemDto extends CreateItemDto`). If a feature mirrors backend request records, use those names verbatim (`CreateBoardRequest`, `MoveCardRequest`) — same object, same name on both sides.
   - Enums: `ItemStatus`, `ItemType`.
+- Response models that mirror backend records keep their backend name as well (`BoardModel`, `CardModel`, `BoardOverviewModel`).
 - Be explicit about nullability: `description?: string | null;` — mark optional fields with `?` and nullable fields with `| null`.
 - Strings are the currency for dates and times (see [09-dates-and-localization.md](./09-dates-and-localization.md)).
 

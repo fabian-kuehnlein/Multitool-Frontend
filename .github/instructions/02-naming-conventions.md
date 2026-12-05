@@ -102,7 +102,7 @@ No custom directives or pipes exist yet — when one is added:
   | State service | `.service.ts` | `service-example.service.ts` |
   | HTTP service | `-http.service.ts` | `service-example-http.service.ts` |
   | Model(s) | `.model.ts` | `item.model.ts` |
-  | DTO | `-dto.model.ts` | `create-item-dto.model.ts` |
+  | DTO / backend-aligned request | `-dto.model.ts` / `-request.model.ts` | `create-item-dto.model.ts`, `create-board-request.model.ts` |
   | Enum(s) | `.enum.ts` | `status.enum.ts` |
   | Interface / data type | `-type.model.ts` or within `.model.ts` | `item-type.model.ts` |
   | Mapper | `.mapper.ts` | `item.mapper.ts` |
@@ -118,6 +118,7 @@ No custom directives or pipes exist yet — when one is added:
 - Component file triples always keep the same base name and travel together:
   `some-component.component.ts`, `some-component.component.html`,
   `some-component.component.scss`.
+- **Exception:** small wrappers in `shared/ui/` use a single `*.component.ts` with inline `template`/`styles` (see [04-components.md](./04-components.md#single-file-ui-wrappers)). The `.component.ts` suffix and the `app-` selector stay unchanged.
 - Never pluralize beyond the kind — `models/` is the folder, the file inside is
   `item.model.ts`.
 - **Avoid overly generic file names** like `helpers.ts`, `utils.ts`,
@@ -139,6 +140,11 @@ No custom directives or pipes exist yet — when one is added:
 - **DTOs** are named `Create<Entity>Dto` / `Update<Entity>Dto` /
   `Upsert<Entity>Dto`. An update DTO may extend its create counterpart
   (`UpdateItemDto extends CreateItemDto`).
+- **Backend-aligned payloads:** when a payload or response mirrors a backend
+  record, keep the backend name verbatim (`CreateBoardRequest`,
+  `UpdateCardRequest`, `BoardModel`) instead of inventing a local `Dto` suffix.
+  Its file is the kebab-case form of that name with `.model.ts`
+  (`create-board-request.model.ts`) and stays in `models/dtos/`.
 - **Classes** besides components/services are rare; when used they are
   PascalCase and represent a value/domain concept.
 

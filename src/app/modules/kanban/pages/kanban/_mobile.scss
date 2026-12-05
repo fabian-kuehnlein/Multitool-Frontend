@@ -1,0 +1,14 @@
+@use "../../../../../styles/breakpoints" as bp;
+@use "../../../../../styles/floating-actions" as fab;
+
+@include bp.mobile {
+    .main-content-container {
+        @include fab.fab-clearance;
+        padding: 16px;
+
+        .board-grid-container {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+    }
+}

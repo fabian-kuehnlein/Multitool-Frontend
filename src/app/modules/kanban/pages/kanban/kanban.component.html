@@ -1,0 +1,87 @@
+<div class="kanban-page-container">
+    <app-toolbar
+        title="Kanban"
+        [showHome]="!mediaService.isMobile()"
+        (navigation)="openSideNav()"
+    >
+        @if (!mediaService.isMobile()) {
+            <div appToolbarActions>
+                <app-button
+                    variant="primary"
+                    icon="add"
+                    tooltip="Neues Board erstellen"
+                    (click)="openCreateBoardDialog()"
+                >
+                    Board erstellen
+                </app-button>
+            </div>
+        }
+    </app-toolbar>
+
+    <!-- Loading Overlay -->
+    @if (kanbanService.loading()) {
+        <div class="page-loading-overlay">
+            <mat-spinner diameter="48"></mat-spinner>
+        </div>
+    }
+
+    <!-- Content Area -->
+    <div class="main-content-container">
+        @if (kanbanService.boards().length === 0 && !kanbanService.loading()) {
+            <div class="empty-state-container">
+                <mat-icon class="empty-state-icon">view_kanban</mat-icon>
+                <h2 class="empty-state-title">Keine Boards vorhanden</h2>
+                <p class="empty-state-message">
+                    Erstelle dein erstes Kanban-Board, um Aufgaben übersichtlich
+                    zu organisieren.
+                </p>
+                <app-button
+                    variant="secondary"
+                    icon="add"
+                    class="empty-state-create-button"
+                    (click)="openCreateBoardDialog()"
+                >
+                    Board erstellen
+                </app-button>
+            </div>
+        } @else {
+            <div class="board-grid-container">
+                @for (board of kanbanService.boards(); track board.id) {
+                    <app-board-card
+                        [board]="board"
+                        (cardClick)="openBoard($event)"
+                    ></app-board-card>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Mobile Floating Action Buttons -->
+    @if (mediaService.isMobile()) {
+        <div class="mobile-fab-bar">
+            <div class="mobile-fab-group mobile-fab-group-left">
+                <button
+                    matFab
+                    class="mobile-fab-surface-button"
+                    (click)="openSideNav()"
+                    matTooltip="Tool wechseln"
+                    aria-label="Navigation öffnen"
+                >
+                    <mat-icon>home</mat-icon>
+                </button>
+            </div>
+
+            <div class="mobile-fab-group mobile-fab-group-right">
+                <button
+                    matFab
+                    class="mobile-fab-primary-button"
+                    (click)="openCreateBoardDialog()"
+                    matTooltip="Board erstellen"
+                    aria-label="Neues Board erstellen"
+                >
+                    <mat-icon>add</mat-icon>
+                </button>
+            </div>
+        </div>
+    }
+</div>

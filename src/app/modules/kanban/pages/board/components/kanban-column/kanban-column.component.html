@@ -1,0 +1,105 @@
+<div
+    class="column-shell"
+    cdkDrag
+    [cdkDragData]="column()"
+    [cdkDragDisabled]="isRenaming()"
+>
+    <div class="column-header">
+        <span
+            class="column-drag-handle"
+            cdkDragHandle
+            [attr.aria-label]="'Spalte ' + column().name + ' verschieben'"
+            matTooltip="Spalte verschieben"
+        >
+            <mat-icon>drag_indicator</mat-icon>
+        </span>
+
+        @if (isRenaming()) {
+            <input
+                class="column-name-input"
+                type="text"
+                [value]="columnName()"
+                [attr.maxlength]="maxColumnNameLength"
+                (input)="columnName.set($any($event.target).value)"
+                (keydown.enter)="saveRename()"
+                (keydown.escape)="cancelRename()"
+                aria-label="Spaltenname"
+            />
+            <button
+                matIconButton
+                class="rename-confirm-button"
+                aria-label="Spaltenname speichern"
+                matTooltip="Speichern"
+                (click)="saveRename()"
+            >
+                <mat-icon>check</mat-icon>
+            </button>
+            <button
+                matIconButton
+                class="rename-cancel-button"
+                aria-label="Umbenennung abbrechen"
+                matTooltip="Abbrechen"
+                (click)="cancelRename()"
+            >
+                <mat-icon>close</mat-icon>
+            </button>
+        } @else {
+            <span class="column-name-label">{{ column().name }}</span>
+            <span class="column-card-count-badge">{{ column().cards.length }}</span>
+            <app-icon-button
+                class="add-card-button"
+                icon="add"
+                ariaLabel="Karte hinzufügen"
+                tooltip="Karte hinzufügen"
+                (click)="onAddCard()"
+            />
+            <button
+                matIconButton
+                class="column-menu-button"
+                [matMenuTriggerFor]="columnMenu"
+                aria-label="Spaltenaktionen"
+                matTooltip="Spaltenaktionen"
+            >
+                <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #columnMenu="matMenu">
+                <button mat-menu-item (click)="onInsertColumn('before')">
+                    <mat-icon>add</mat-icon>
+                    <span>Spalte links einfügen</span>
+                </button>
+                <button mat-menu-item (click)="onInsertColumn('after')">
+                    <mat-icon>add</mat-icon>
+                    <span>Spalte rechts einfügen</span>
+                </button>
+                <button mat-menu-item (click)="startRename()">
+                    <mat-icon>edit</mat-icon>
+                    <span>Spalte umbenennen</span>
+                </button>
+                <button mat-menu-item (click)="onDelete()">
+                    <mat-icon class="error-icon">delete</mat-icon>
+                    <span class="error-text">Spalte löschen</span>
+                </button>
+            </mat-menu>
+        }
+    </div>
+
+    <div
+        class="column-cards-container"
+        cdkDropList
+        [id]="'column-' + column().id"
+        [cdkDropListData]="column().cards"
+        [cdkDropListConnectedTo]="cardListIds()"
+        [cdkDropListEnterPredicate]="canDropCard"
+        (cdkDropListDropped)="onCardDropped($event)"
+    >
+        @for (card of column().cards; track card.id) {
+            <app-kanban-card
+                cdkDrag
+                [cdkDragData]="card"
+                [card]="card"
+                [categories]="categories()"
+                (editRequested)="cardEditRequested.emit($event)"
+            />
+        }
+    </div>
+</div>
