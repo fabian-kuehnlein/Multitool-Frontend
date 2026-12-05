@@ -34,6 +34,7 @@ export class CategoriesComponent implements OnInit {
     protected readonly moduleOptions: AppModuleToggleOption[] = [
         { value: AppModule.CALENDAR, label: 'Kalender', icon: 'calendar_today' },
         { value: AppModule.CUSTOM_TABLE, label: 'Tabellen', icon: 'table_chart' },
+        { value: AppModule.KANBAN, label: 'Kanban', icon: 'view_kanban' },
         { value: AppModule.TODO, label: 'Todos', icon: 'check_circle' },
         { value: AppModule.WORK_TIME_PLANNER, label: 'Arbeitszeitplaner', icon: 'schedule' },
     ].filter((option) => CATEGORY_CAPABLE_MODULES.includes(option.value));

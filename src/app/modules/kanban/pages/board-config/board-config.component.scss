@@ -1,0 +1,267 @@
+@use "desktop";
+@use "mobile";
+
+:host {
+    display: block;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.board-config-page-container {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: var(--bg-canvas);
+}
+
+.page-loading-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--overlay-backdrop);
+    z-index: 10;
+}
+
+.config-content-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.config-sections-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.config-section-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.section-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0 0 16px;
+    margin: 0;
+}
+
+.section-icon {
+    color: var(--mat-sys-primary);
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+}
+
+.section-subtitle {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.section-card-content {
+    padding: 0;
+    margin: 0;
+}
+
+.general-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.full-width-field {
+    width: 100%;
+}
+
+.form-actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.save-button {
+    min-width: 120px;
+}
+
+.delete-board-button {
+    font-weight: 500;
+}
+
+// Categories Whitelist
+.categories-list-container {
+    margin-bottom: 16px;
+}
+
+.empty-whitelist-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: var(--bg-surface-raised);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+
+    .hint-icon {
+        color: var(--mat-sys-primary);
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+}
+
+.chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 4px 12px;
+    background-color: var(--bg-surface-raised);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+}
+
+.category-color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.category-name-label {
+    font-weight: 500;
+}
+
+.category-remove-button {
+    width: 24px;
+    height: 24px;
+
+    ::ng-deep {
+        .app-icon-button {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+        }
+
+        mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            color: var(--text-caption);
+        }
+    }
+
+    &:hover {
+        ::ng-deep mat-icon {
+            color: var(--mat-sys-error);
+        }
+    }
+}
+
+.section-divider {
+    margin: 16px 0;
+}
+
+.category-selection-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.category-select-field {
+    width: 100%;
+}
+
+.select-option-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.category-settings-hint {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.4;
+}
+
+// Members
+.add-member-form {
+    margin-bottom: 16px;
+}
+
+.add-member-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.member-input-field {
+    flex: 1;
+}
+
+.members-list-container {
+    background-color: var(--bg-surface-raised);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.members-list {
+    padding: 0;
+}
+
+.member-list-item {
+    font-size: 0.95rem;
+}
+
+.member-avatar-icon {
+    color: var(--text-secondary);
+}
+
+.member-username-label {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.member-actions-meta {
+    display: flex;
+    align-items: center;
+}

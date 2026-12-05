@@ -49,6 +49,14 @@ Conventions:
 - The service subscribes internally and updates its signals on `next`/`error`. Keep the `finalize(() => this._loading.set(false))` or explicit `next`+`error` reset of the loading flag.
 - On `error`, reset loading and (where sensible) show a message via `SnackbarService` or leave state untouched.
 
+## Optimistic updates
+
+For frequent UI operations such as drag & drop, update the state signals **before** the HTTP request. Angular CDK already moved the DOM, and without a matching signal update zoneless change detection can reset it on the next render.
+
+- Keep the reorder/index calculation in `logic/` as a pure function; the state service applies the resulting immutable arrays to its signals.
+- On failure, reload the authoritative state with the feature's `GET` method and show a specific German message through `SnackbarService`. Suppress the generic HTTP snackbar with `SKIP_HTTP_ERROR_SNACKBAR` so the user sees only one error.
+- A successful request may reload as well; this keeps server-assigned positions canonical after the optimistic change.
+
 ## Where logic lives
 
 - **Feature service**: state, data fetching, and orchestration. Keep it focused on those concerns — pure business rules belong in `logic/`, regardless of how long the service is.

@@ -36,6 +36,12 @@ export class NavigationService {
             route: '/todo',
         },
         {
+            name: 'Kanban',
+            description: 'Boards & Aufgaben verwalten',
+            icon: 'view_kanban',
+            route: '/kanban',
+        },
+        {
             name: 'Arbeitszeitplaner',
             description: 'Arbeitszeiten planen & Überstunden verwalten',
             icon: 'schedule',

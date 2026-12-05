@@ -51,8 +51,12 @@ modules/<feature>/
 │   ├── <feature>.service.ts        # state (signals) + orchestration
 │   └── <feature>-http.service.ts   # raw HttpClient, one per controller
 ├── pages/
-│   ├── <feature>.component.ts|html|scss
-│   └── components/
+│   ├── <page>/
+│   │   ├── <page>.component.ts|html|scss
+│   │   └── components/                  # children used by this page only
+│   │       └── <child>/
+│   │           └── <child>.component.ts|html|scss
+│   └── components/                      # children used by two or more pages
 │       ├── <dialog>/
 │       │   ├── <dialog>.component.ts|html|scss
 │       │   └── <dialog>-form.service.ts     # form build/patch/map (optional)
@@ -79,7 +83,7 @@ Components are the most common place where concerns mix. Four levers, applied in
 
 ### 1. Extract child components for template sections
 
-Every self-contained block of markup plus its handlers becomes a child component under `pages/components/<name>/` with typed `@Input()`/`@Output()`. This removes **both** HTML and matching TS from the parent.
+Every self-contained block of markup plus its handlers becomes a child component with typed `@Input()`/`@Output()`. This removes **both** HTML and matching TS from the parent. Put it in `pages/<page>/components/<name>/` when only one page uses it, or in `pages/components/<name>/` when two or more pages use it.
 
 For example, a page that shows a sidebar list, an inline editor, and a toolbar could be split into `sidebar`, `inline-editor`, and `toolbar` child components. The parent then keeps only cross-cutting orchestration (which item is loaded, which dialog opens, drag & drop between top-level sections) and passes data/events to the children.
 

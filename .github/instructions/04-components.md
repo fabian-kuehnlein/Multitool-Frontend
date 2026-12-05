@@ -26,6 +26,7 @@ export class ComponentToImplementComponent {
 - Selector prefix is always `app-`.
 - `imports` start with `CommonModule` and the shared `UI_MODULES`; add feature-specific modules explicitly after.
 - Use external `templateUrl` + `styleUrl`; only inline templates for trivial one-liners.
+- **Exception:** small wrappers in `shared/ui/` keep `template` and `styles` inline in their single `*.component.ts` and import only the Material modules they wrap instead of `UI_MODULES` (see [Single-file UI wrappers](#single-file-ui-wrappers)). This is the only deviation from the external-template rule.
 - Set `changeDetection: ChangeDetectionStrategy.Eager` on every component.
 
 ## Injecting dependencies
@@ -85,6 +86,7 @@ This keeps the class's template API and dependencies findable at a glance.
 - Call component methods in bindings where that keeps the template declarative, but prefer precomputed `computed()` signals for anything expensive or reused.
 - Use `async` pipe or `toSignal()` for observables; do not manually subscribe in templates.
 - **Keep template logic simple.** Straightforward expressions (property access, a ternary, `labels()[item.status]`) belong in the template — but as soon as logic grows (nested conditions, formatting chains, repeated derivations), move it into a `computed()` or a well-named method in the class.
+- Routed detail pages show the record name as a centered toolbar title. Navigation back to the parent overview is a normal filled button next to the module-switch button, not a breadcrumb chain or an extended FAB. Compact read-only metadata may sit directly beside the centered title (e.g. a small member-count badge); only use a separate info bar when the metadata is too large for the toolbar.
 - **Prefer `[class]` and `[style]` bindings over `NgClass`/`NgStyle`** — the built-in syntax is closer to plain HTML and cheaper:
 
   ```html
@@ -190,6 +192,10 @@ const dialogRef = this.dialog.open(ConfirmDialogComponent, {
 - The sidenav is opened as a dialog with the active feature name passed as `data`.
 - Extract self-contained sections of a dialog template into child components (`pages/components/<name>/`). See [11-code-organization-and-splitting.md](./11-code-organization-and-splitting.md).
 
+### Category selection in feature dialogs
+
+Features that tag records with categories use the whitelist delivered with their detail model as the only option source. Chips resolve the record's category ids against that whitelist instead of reading global category state; hidden or deleted categories simply disappear from view. The dialog's `<name>-form.service.ts` owns the selected ids and initializes them from the same intersection. When the backend persists tags through a separate endpoint, the page orchestrates that follow-up write after the base update and shows one confirmation message for the whole flow.
+
 ## Reusable form components
 
 - When a group of form fields is needed in several places, extract it into a **shared** component under `shared/components/<name>/` and reuse it like a child component.
@@ -209,6 +215,18 @@ const dialogRef = this.dialog.open(ConfirmDialogComponent, {
   ```
 
 - Any view logic that only this field group needs (`getFrequencyLabel()`, `changeInterval()`, ...) lives inside the shared component, not the parent.
+
+## Single-file UI wrappers
+
+Small, presentation-only wrappers around Angular Material live in `src/app/shared/ui/` as a single `*.component.ts` each. They are the one exception to the external template/style rule: `template` and `styles` stay inline so markup, styles and the small signal API live in one place.
+
+Rules:
+
+- Still standalone, `ChangeDetectionStrategy.Eager`, signal `input()`/`output()` and German `aria-label`s. Import only the Material modules used in the wrapper's own template (e.g. `MatButtonModule` + `MatIconModule` for an icon button) so the template scope stays small.
+- Keep files flat in `shared/ui/` — no subfolder per wrapper.
+- Only map design variants to the Material API; no domain logic, no loading, no form validators. Optional presentational inputs (`tooltip`, `fullWidth`, `backIcon`) may forward common Material/layout behavior.
+- Reuse global tokens and utility classes (`--mat-sys-*`, `--bg-*`, `.error-button`, ...) instead of local colors.
+- Use content projection (`<ng-content select="[appToolbarActions]">`, ...) for content that varies by feature.
 
 ## User feedback
 

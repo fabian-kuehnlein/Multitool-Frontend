@@ -12,7 +12,7 @@
 
 - The app has **no NgModules**. All components, directives and pipes are **standalone** and declare `standalone: true` with their `imports` inline.
 - Never create or reintroduce `NgModule`s.
-- Use `imports: [CommonModule, UI_MODULES, ...]`; Material modules come via the centralized `UI_MODULES` array. Add Material modules there when needed, do not import them ad hoc in every component — except when a single component needs a rarely used module.
+- Use `imports: [CommonModule, UI_MODULES, ...]`; Material modules come via the centralized `UI_MODULES` array. Add Material modules there when needed, do not import them ad hoc in every component — except when a single component needs a rarely used module, or for small wrappers in `shared/ui/` which import only the modules they wrap (see [04-components.md](./04-components.md#single-file-ui-wrappers)).
 
 ## Zoneless change detection
 

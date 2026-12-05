@@ -32,6 +32,8 @@ export const routes: Routes = [
 Conventions:
 
 - Paths are **kebab-case** and match the feature folder (`feature-example`).
+- Register more specific paths before parameterized siblings, e.g.
+  `feature/item/:id/config` before `feature/item/:id`.
 - Root path `''` redirects to `login`.
 - Every feature route has `canActivate: [authGuard]`; only the login page is public.
 - Use `loadComponent`, never eager component imports or `NgModules`.

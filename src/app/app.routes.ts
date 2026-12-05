@@ -47,6 +47,30 @@ export const routes: Routes = [
             ),
     },
     {
+        path: 'kanban',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./modules/kanban/pages/kanban/kanban.component').then(
+                (m) => m.KanbanComponent,
+            ),
+    },
+    {
+        path: 'kanban/board/:boardId/config',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./modules/kanban/pages/board-config/board-config.component').then(
+                (m) => m.BoardConfigComponent,
+            ),
+    },
+    {
+        path: 'kanban/board/:boardId',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./modules/kanban/pages/board/board.component').then(
+                (m) => m.BoardComponent,
+            ),
+    },
+    {
         path: 'settings',
         canActivate: [authGuard],
         loadComponent: () =>

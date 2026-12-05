@@ -1,6 +1,6 @@
 # Multitool Frontend
 
-Angular 22 frontend for the Multitool app — a collection of workday tools: **Calendar** (events, recurring events, holidays), **Custom Table** (free-form editable tables), **Todo** (task list) and **Work Time Planner** (weekly time tracking).
+Angular 22 frontend for the Multitool app — a collection of workday tools: **Calendar** (events, recurring events, holidays), **Custom Table** (free-form editable tables), **Todo** (task list), **Kanban** (boards and cards) and **Work Time Planner** (weekly time tracking).
 
 ## Tech stack
 
@@ -59,7 +59,7 @@ src/
 │   ├── app.config.ts        # root providers (zoneless, routes, locale, Material)
 │   ├── app.routes.ts        # all routes, lazy-loaded
 │   ├── core/                # auth (login, guard, JWT interceptor), layout, global services
-│   ├── modules/             # one folder per feature: calendar, custom-table, todo, work-time-planner
+│   ├── modules/             # one folder per feature: calendar, custom-table, kanban, todo, work-time-planner
 │   │   └── <feature>/       # models/, mappers/, logic/, utilities/, pages/, services/
 │   └── shared/              # reusable components, models, services, utilities
 └── environments/            # environment.ts (base) + dev/prod variants
@@ -71,6 +71,7 @@ src/
 - **Custom Table** — create tables, add/edit/delete columns and rows, inline cell editing with type validation, drag & drop reordering.
 - **Todo** — task list with priorities, categories, due dates, filtering/sorting, mobile-optimized dialog.
 - **Work Time Planner** — weekly time tracking with break rules, overtime, home-office counting and week summaries.
+- **Kanban** — boards with columns, cards, drag & drop and per-board configuration (basis implemented, UI follows).
 
 ## Auth
 
