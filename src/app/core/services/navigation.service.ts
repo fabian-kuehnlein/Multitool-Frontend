@@ -27,7 +27,7 @@ export class NavigationService {
             name: 'Tabellen',
             description: 'Eigene Listen führen',
             icon: 'table_chart',
-            route: '/custom-table',
+            route: '/table',
         },
         {
             name: 'Todos',
