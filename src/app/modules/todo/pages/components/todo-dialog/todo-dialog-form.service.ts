@@ -2,10 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { DateUtil } from '../../../../../shared/utilities/date.util';
 import {
-    CreateTodoDto,
+    CreateTodoRequest,
     Priority,
     Todo,
-    UpdateTodoDto,
+    UpdateTodoRequest,
 } from '../../../models/todo.model';
 
 @Injectable()
@@ -33,7 +33,7 @@ export class TodoDialogFormService {
         });
     }
 
-    getCreateData(): CreateTodoDto {
+    getCreateData(): CreateTodoRequest {
         const value = this.form.getRawValue();
         return {
             title: value.title,
@@ -45,7 +45,7 @@ export class TodoDialogFormService {
         };
     }
 
-    getUpdateData(): UpdateTodoDto {
+    getUpdateData(): UpdateTodoRequest {
         return this.getCreateData();
     }
 }

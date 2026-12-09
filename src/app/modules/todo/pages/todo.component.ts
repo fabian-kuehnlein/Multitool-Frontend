@@ -16,8 +16,8 @@ import { DateUtil } from '../../../shared/utilities/date.util';
 import { TodoService } from '../services/todo.service';
 import {
     Todo,
-    CreateTodoDto,
-    UpdateTodoDto,
+    CreateTodoRequest,
+    UpdateTodoRequest,
     Priority,
 } from '../models/todo.model';
 import {
@@ -35,6 +35,7 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
 import { SidenavComponent } from '../../../core/layout/sidenav/sidenav.component';
 import { MediaService } from '../../../core/services/media.service';
 import { HotkeyService, Hotkeys } from '../../../core/services/hotkey.service';
+import { DialogService } from '../../../shared/services/dialog.service';
 
 @Component({
     selector: 'app-todo',
@@ -47,6 +48,7 @@ import { HotkeyService, Hotkeys } from '../../../core/services/hotkey.service';
 export class TodoComponent implements OnInit, OnDestroy {
     protected readonly todoService = inject(TodoService);
     private readonly dialog = inject(MatDialog);
+    private readonly dialogService = inject(DialogService);
     private readonly snackbar = inject(SnackbarService);
     private readonly media = inject(MediaService);
     private readonly router = inject(Router);
@@ -221,15 +223,15 @@ export class TodoComponent implements OnInit, OnDestroy {
     }
 
     onAddTodo(): void {
-        const dialogRef = this.dialog.open(TodoDialogComponent, {
-            width: this.media.isMobile() ? '100vw' : '500px',
-            height: this.media.isMobile() ? '100vh' : 'auto',
-            minWidth: this.media.isMobile() ? '100vw' : 'unset',
-            maxWidth: this.media.isMobile() ? '100vw' : '95vw',
-            panelClass: this.media.isMobile() ? 'full-screen-dialog' : '',
+        const dialogRef = this.dialogService.open<
+            TodoDialogComponent,
+            { todo?: Todo },
+            CreateTodoRequest
+        >(TodoDialogComponent, {
+            layout: 'wide',
         });
 
-        dialogRef.afterClosed().subscribe((result: CreateTodoDto) => {
+        dialogRef.afterClosed().subscribe((result) => {
             if (result) {
                 this.todoService.addTodo(result);
                 this.snackbar.openSuccess('Aufgabe hinzugefügt');
@@ -242,29 +244,27 @@ export class TodoComponent implements OnInit, OnDestroy {
     }
 
     onEditTodo(todo: Todo): void {
-        const dialogRef = this.dialog.open(TodoDialogComponent, {
-            width: this.media.isMobile() ? '100vw' : '500px',
-            height: this.media.isMobile() ? '100vh' : 'auto',
-            minWidth: this.media.isMobile() ? '100vw' : 'unset',
-            maxWidth: this.media.isMobile() ? '100vw' : '95vw',
-            panelClass: this.media.isMobile() ? 'full-screen-dialog' : '',
+        const dialogRef = this.dialogService.open<
+            TodoDialogComponent,
+            { todo?: Todo },
+            {
+                updateData: UpdateTodoRequest;
+                isDone: boolean;
+                isDoneChanged: boolean;
+            }
+        >(TodoDialogComponent, {
+            layout: 'wide',
             data: { todo },
         });
 
-        dialogRef.afterClosed().subscribe(
-            (result: {
-                updateData: UpdateTodoDto;
-                isDone: boolean;
-                isDoneChanged: boolean;
-            } | null) => {
-                if (!result) return;
-                this.todoService.saveEdit(todo.id, result.updateData, {
-                    value: result.isDone,
-                    changed: result.isDoneChanged,
-                });
-                this.snackbar.openSuccess('Aufgabe aktualisiert');
-            },
-        );
+        dialogRef.afterClosed().subscribe((result) => {
+            if (!result) return;
+            this.todoService.saveEdit(todo.id, result.updateData, {
+                value: result.isDone,
+                changed: result.isDoneChanged,
+            });
+            this.snackbar.openSuccess('Aufgabe aktualisiert');
+        });
     }
 
     onDeleteTodo(todo: Todo): void {

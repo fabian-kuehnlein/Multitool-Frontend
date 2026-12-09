@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { concatMap, finalize, of } from 'rxjs';
 import { DateUtil } from '../../../shared/utilities/date.util';
-import { Todo, CreateTodoDto, UpdateTodoDto } from '../models/todo.model';
+import { Todo, CreateTodoRequest, UpdateTodoRequest } from '../models/todo.model';
 import { TodoHttpService } from './todo-http.service';
 
 @Injectable({
@@ -39,15 +39,15 @@ export class TodoService {
             });
     }
 
-    addTodo(todoDto: CreateTodoDto): void {
+    addTodo(request: CreateTodoRequest): void {
         this._loading.set(true);
         this.httpService
-            .createTodo(todoDto)
+            .createTodo(request)
             .pipe(finalize(() => this._loading.set(false)))
             .subscribe({
                 next: (id) => {
                     const newTodo: Todo = {
-                        ...todoDto,
+                        ...request,
                         id,
                         isDone: false,
                         creationDateTime:
@@ -58,10 +58,10 @@ export class TodoService {
             });
     }
 
-    updateTodo(id: number, todoDto: UpdateTodoDto): void {
+    updateTodo(id: number, request: UpdateTodoRequest): void {
         this._loading.set(true);
         this.httpService
-            .updateTodo(id, todoDto)
+            .updateTodo(id, request)
             .pipe(finalize(() => this._loading.set(false)))
             .subscribe({
                 next: () => {
@@ -71,7 +71,7 @@ export class TodoService {
                             const newTodos = [...todos];
                             newTodos[index] = {
                                 ...newTodos[index],
-                                ...todoDto,
+                                ...request,
                             };
                             return newTodos;
                         }
@@ -83,12 +83,12 @@ export class TodoService {
 
     saveEdit(
         id: number,
-        todoDto: UpdateTodoDto,
+        request: UpdateTodoRequest,
         isDoneChange?: { value: boolean; changed: boolean },
     ): void {
         this._loading.set(true);
         this.httpService
-            .updateTodo(id, todoDto)
+            .updateTodo(id, request)
             .pipe(
                 concatMap(() =>
                     isDoneChange?.changed
@@ -105,7 +105,7 @@ export class TodoService {
                             const newTodos = [...todos];
                             newTodos[index] = {
                                 ...newTodos[index],
-                                ...todoDto,
+                                ...request,
                                 ...(isDoneChange?.changed
                                     ? { isDone: isDoneChange.value }
                                     : {}),

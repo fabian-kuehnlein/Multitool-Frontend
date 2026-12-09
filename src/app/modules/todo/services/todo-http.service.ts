@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Todo, CreateTodoDto, UpdateTodoDto } from '../models/todo.model';
+import { Todo, CreateTodoRequest, UpdateTodoRequest } from '../models/todo.model';
 
 @Injectable({
     providedIn: 'root',
@@ -15,11 +15,11 @@ export class TodoHttpService {
         return this.http.get<Todo[]>(this.apiUrl);
     }
 
-    createTodo(todo: CreateTodoDto): Observable<number> {
+    createTodo(todo: CreateTodoRequest): Observable<number> {
         return this.http.post<number>(this.apiUrl, todo);
     }
 
-    updateTodo(id: number, todo: UpdateTodoDto): Observable<Todo> {
+    updateTodo(id: number, todo: UpdateTodoRequest): Observable<Todo> {
         return this.http.put<Todo>(`${this.apiUrl}/${id}`, todo);
     }
 

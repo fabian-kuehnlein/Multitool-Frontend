@@ -25,8 +25,8 @@
                 class="description-text-area"
                 matInput
                 cdkTextareaAutosize
-                cdkAutosizeMinRows="3"
-                cdkAutosizeMaxRows="8"
+                cdkAutosizeMinRows="5"
+                cdkAutosizeMaxRows="20"
                 formControlName="description"
                 placeholder="Weitere Details hinzufügen..."
             ></textarea>
@@ -87,21 +87,21 @@
                     }
                 </mat-select>
             </mat-form-field>
-        </div>
 
-        <mat-form-field appearance="outline">
-            <mat-label>Fällig am</mat-label>
-            <input
-                matInput
-                [matDatepicker]="picker"
-                formControlName="dueDate"
-            />
-            <mat-datepicker-toggle
-                matIconSuffix
-                [for]="picker"
-            ></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
-        </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Fällig am</mat-label>
+                <input
+                    matInput
+                    [matDatepicker]="picker"
+                    formControlName="dueDate"
+                />
+                <mat-datepicker-toggle
+                    matIconSuffix
+                    [for]="picker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+        </div>
     </form>
 </mat-dialog-content>
 
