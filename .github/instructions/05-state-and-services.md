@@ -79,3 +79,4 @@ For frequent UI operations such as drag & drop, update the state signals **befor
 
 - Global services used by multiple features live in `core/services/` or `shared/services/`.
 - Never duplicate state that a shared service already provides (e.g. categories, breakpoint flags).
+- Cross-cutting UI orchestration that is not state also belongs in `shared/services/` when reused app-wide. `DialogService` centralizes responsive dialog sizing; feature components still own their dialog content and pass it to the service.

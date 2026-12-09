@@ -35,7 +35,7 @@ Angular 22 frontend for the Multitool app. Standalone components (no NgModules),
   - Folder layout / adding a feature: `03-project-structure.md`
   - Child component placement (page-only vs shared): `03-project-structure.md` + `11-code-organization-and-splitting.md`
   - Backend-aligned model names: `02-naming-conventions.md` + `06-http-and-models.md`
-  - Components, class layout, templates, dialogs: `04-components.md`
+  - Components, class layout, templates, dialogs: `04-components.md`; shared dialog service structure: `03-project-structure.md` + `05-state-and-services.md`
   - State & services / signals: `05-state-and-services.md`
   - HTTP, models, DTOs: `06-http-and-models.md`
   - Routing, guards, auth: `07-routing-and-auth.md`
@@ -57,6 +57,8 @@ Angular 22 frontend for the Multitool app. Standalone components (no NgModules),
 - Keep TypeScript files single-purpose: pure logic → feature `logic/`, mappings → feature `mappers/`, config/constants → feature `utilities/`, dialog forms → `<name>-form.service.ts` next to the dialog (see `11-code-organization-and-splitting.md`).
 - Small, single-file Material wrappers live flat in `src/app/shared/ui/` (inline `template`/`styles`); larger reusable widgets stay in `shared/components/` — see `.github/instructions/04-components.md` → *Single-file UI wrappers*.
 - New shared UI components in `src/app/shared/ui/` should be preferred to keep design and code structure consistent across the application. Migrate existing usages opportunistically when touching a file anyway, but do not create dedicated refactoring-only changes that replace legacy components without other functional work.
+- Dialogs are opened through `src/app/shared/services/dialog.service.ts` with a `compact`, `fullScreen` or `wide` layout; feature components continue to own their dialog content.
+- Migrate existing dialog open calls to `DialogService` only when touching their component for other work; do not make a dedicated migration pass.
 - Staged features register their lazy routes with minimal standalone page shells in the basis package so typecheck stays green; later packages fill the shells (see `03-project-structure.md` + `07-routing-and-auth.md`).
 - Every page component lives in its own folder `pages/<page>/`. Children used by one page only go in `pages/<page>/components/`, children used by two or more pages in `pages/components/` (see `03-project-structure.md` + `11-code-organization-and-splitting.md`).
 - Payloads/responses mirroring backend records keep the backend name (`CreateBoardRequest`, `BoardModel`) — no local `Dto` suffix (see `02-naming-conventions.md` + `06-http-and-models.md`).

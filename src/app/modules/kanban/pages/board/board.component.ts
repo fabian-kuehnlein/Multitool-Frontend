@@ -17,6 +17,7 @@ import { MediaService } from '../../../../core/services/media.service';
 import { SidenavComponent } from '../../../../core/layout/sidenav/sidenav.component';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { DialogService } from '../../../../shared/services/dialog.service';
 import { ButtonComponent } from '../../../../shared/ui/button.component';
 import { ToolbarComponent } from '../../../../shared/ui/toolbar.component';
 import { UI_MODULES } from '../../../../shared/utilities/material-ui';
@@ -63,6 +64,7 @@ export class BoardComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly dialog = inject(MatDialog);
+    private readonly dialogService = inject(DialogService);
     private readonly snackbar = inject(SnackbarService);
     private readonly skipErrorSnackbarContext = new HttpContext().set(
         SKIP_HTTP_ERROR_SNACKBAR,
@@ -201,15 +203,26 @@ export class BoardComponent implements OnInit {
     }
 
     private openBoardItemDialog(data: BoardItemDialogData): void {
-        const dialogRef = this.dialog.open<
-            BoardItemDialogComponent,
-            BoardItemDialogData,
-            BoardItemDialogResult
-        >(BoardItemDialogComponent, {
-            data,
-            width: this.mediaService.isMobile() ? '90vw' : '500px',
-            maxWidth: '90vw',
-        });
+        const dialogRef =
+            data.type === 'card'
+                ? this.dialogService.open<
+                      BoardItemDialogComponent,
+                      BoardItemDialogData,
+                      BoardItemDialogResult
+                  >(BoardItemDialogComponent, {
+                      data,
+                      layout: 'wide',
+                      maxHeight: '90vh',
+                  })
+                : this.dialog.open<
+                      BoardItemDialogComponent,
+                      BoardItemDialogData,
+                      BoardItemDialogResult
+                  >(BoardItemDialogComponent, {
+                      data,
+                      width: this.mediaService.isMobile() ? '90vw' : '500px',
+                      maxWidth: '90vw',
+                  });
 
         dialogRef.afterClosed().subscribe((result) => {
             if (!result) {

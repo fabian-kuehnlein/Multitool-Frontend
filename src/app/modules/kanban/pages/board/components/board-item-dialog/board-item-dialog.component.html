@@ -50,8 +50,10 @@
                 <mat-label>Beschreibung</mat-label>
                 <textarea
                     matInput
+                    cdkTextareaAutosize
+                    cdkAutosizeMinRows="5"
+                    cdkAutosizeMaxRows="20"
                     formControlName="description"
-                    rows="4"
                     placeholder="Weitere Details zur Karte"
                 ></textarea>
                 <mat-hint align="end">
