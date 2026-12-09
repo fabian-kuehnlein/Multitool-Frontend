@@ -1,0 +1,486 @@
+<div class="table-container">
+    <app-table-toolbar
+        [isMobile]="isMobile()"
+        [isTablet]="isTablet()"
+        [isSidebarVisible]="isSidebarVisible()"
+        [tableName]="tableService.currentTable()?.name ?? ''"
+        [tableId]="tableService.tableId()"
+        [tables]="tableService.tableList()"
+        (openSideNav)="openSideNav()"
+        (toggleSidebar)="toggleSidebar()"
+        (createTable)="createTable()"
+        (editTable)="editTable()"
+        (deleteTable)="deleteTable()"
+        (reorderColumns)="reorderColumns()"
+        (loadTable)="loadTable($event)"
+    ></app-table-toolbar>
+
+    @if (tableService.loading()) {
+        <div class="page-loading-overlay" [class.mobile-loading]="isMobile()">
+            <mat-spinner diameter="48"></mat-spinner>
+        </div>
+    }
+
+    <div class="main-layout" [class.mobile-layout]="isMobile()">
+        <!-- Collapsible Sidebar (Desktop only) -->
+        @if (!isMobile() && !isTablet()) {
+            <div class="table-sidebar" [class.collapsed]="!isSidebarVisible()">
+                <app-table-sidebar
+                    [tables]="tableService.tableList()"
+                    [currentTableId]="tableService.tableId()"
+                    (loadTable)="loadTable($event)"
+                ></app-table-sidebar>
+            </div>
+        }
+
+        <!-- Main Content Area -->
+        <div class="content-wrapper">
+            @if (tableService.tableId() !== 0) {
+                <div class="table-content-card">
+                    @if (!isMobile()) {
+                        <!-- Desktop View -->
+                        <div
+                            class="scroll-wrapper"
+                            cdkDropList
+                            (cdkDropListDropped)="dropRow($event)"
+                            [cdkDropListData]="tableService.rows()"
+                        >
+                            <table
+                                mat-table
+                                [dataSource]="tableService.rows()"
+                                class="table"
+                            >
+                                @if (!removeRowsColumn()) {
+                                    <ng-container
+                                        [matColumnDef]="'drag'"
+                                        sticky
+                                    >
+                                        <th
+                                            mat-header-cell
+                                            *matHeaderCellDef
+                                            class="col-drag"
+                                        ></th>
+                                        <td
+                                            mat-cell
+                                            *matCellDef="let row"
+                                            class="col-drag"
+                                        >
+                                            <div class="cell-content">
+                                                <mat-icon cdkDragHandle
+                                                    >reorder</mat-icon
+                                                >
+                                            </div>
+                                        </td>
+                                    </ng-container>
+                                }
+
+                                @if (removeRowsColumn()) {
+                                    <ng-container
+                                        [matColumnDef]="'delete'"
+                                        sticky
+                                    >
+                                        <th
+                                            mat-header-cell
+                                            *matHeaderCellDef
+                                            class="col-delete"
+                                        >
+                                            <div class="cell-content">
+                                                <mat-icon class="error-icon"
+                                                    >delete</mat-icon
+                                                >
+                                            </div>
+                                        </th>
+                                        <td
+                                            mat-cell
+                                            *matCellDef="let row"
+                                            class="col-delete"
+                                        >
+                                            <div class="cell-content">
+                                                <mat-checkbox
+                                                    [formControl]="
+                                                        removeControls()[
+                                                            row.id
+                                                        ]
+                                                    "
+                                                ></mat-checkbox>
+                                            </div>
+                                        </td>
+                                    </ng-container>
+                                }
+
+                                <!-- Dynamic Columns -->
+                                @for (
+                                    col of tableService.columns();
+                                    track col.id
+                                ) {
+                                    <ng-container
+                                        [matColumnDef]="col.id.toString()"
+                                    >
+                                        <th
+                                            mat-header-cell
+                                            *matHeaderCellDef
+                                            [class]="'col-' + col.dataType"
+                                            [style.width]="
+                                                col.dataType ===
+                                                CustomDataType.STRING
+                                                    ? stringColumnWidth()
+                                                    : null
+                                            "
+                                        >
+                                            <div
+                                                class="header-container"
+                                                (click)="
+                                                    editColumn(col.id)
+                                                "
+                                            >
+                                                <span class="column-name">{{
+                                                    col.name || 'Unbenannt'
+                                                }}</span>
+                                                <button
+                                                    matIconButton
+                                                    class="delete-col-btn"
+                                                    (click)="
+                                                        deleteColumn(
+                                                            $event,
+                                                            col.id
+                                                        )
+                                                    "
+                                                    matTooltip="Spalte löschen"
+                                                >
+                                                    <mat-icon>close</mat-icon>
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <td
+                                            mat-cell
+                                            *matCellDef="let row"
+                                            class="cell-hover"
+                                            [class]="'col-' + col.dataType"
+                                            [style.width]="
+                                                col.dataType ===
+                                                CustomDataType.STRING
+                                                    ? stringColumnWidth()
+                                                    : null
+                                            "
+                                            (click)="focusOwnCell($event)"
+                                        >
+                                            <app-table-cell-editor
+                                                [row]="row"
+                                                [col]="col"
+                                            ></app-table-cell-editor>
+                                        </td>
+                                    </ng-container>
+                                }
+
+                                <tr
+                                    mat-header-row
+                                    *matHeaderRowDef="
+                                        displayedColumns();
+                                        sticky: true
+                                    "
+                                ></tr>
+                                <tr
+                                    mat-row
+                                    cdkDrag
+                                    [cdkDragDisabled]="removeRowsColumn()"
+                                    *matRowDef="
+                                        let row;
+                                        columns: displayedColumns()
+                                    "
+                                    [class.row-marked-for-deletion]="
+                                        removeControls()[row.id].value
+                                    "
+                                ></tr>
+                            </table>
+                        </div>
+                    } @else {
+                        <!-- Mobile View -->
+                        @if (tableService.rows().length > 0) {
+                            <div class="mobile-wrapper">
+                                @for (
+                                    row of tableService.rows();
+                                    track row.id
+                                ) {
+                                    <mat-card
+                                        class="row-card"
+                                        [class.marked-for-deletion]="
+                                            removeControls()[row.id].value
+                                        "
+                                    >
+                                        @if (removeRowsColumn()) {
+                                            <div
+                                                class="mobile-row-delete-overlay"
+                                                (click)="
+                                                    removeControls()[
+                                                        row.id
+                                                    ].setValue(
+                                                        !removeControls()[
+                                                            row.id
+                                                        ].value
+                                                    )
+                                                "
+                                            >
+                                                <mat-checkbox
+                                                    [formControl]="
+                                                        removeControls()[
+                                                            row.id
+                                                        ]
+                                                    "
+                                                    (click)="
+                                                        $event.stopPropagation()
+                                                    "
+                                                ></mat-checkbox>
+                                            </div>
+                                        }
+
+                                        @for (
+                                            col of tableService.columns();
+                                            track col.id
+                                        ) {
+                                            <div class="row-field">
+                                                <div
+                                                    class="field-label"
+                                                    (click)="
+                                                        editColumn(col.id)
+                                                    "
+                                                >
+                                                    {{
+                                                        col.name || 'Unbenannt'
+                                                    }}
+                                                </div>
+                                                <div
+                                                    class="field-value"
+                                                    [class.centered-value]="
+                                                        col.dataType ===
+                                                        CustomDataType.BOOL
+                                                    "
+                                                >
+                                                    <app-table-cell-editor
+                                                        [row]="row"
+                                                        [col]="col"
+                                                    ></app-table-cell-editor>
+                                                </div>
+                                            </div>
+                                        }
+                                    </mat-card>
+                                }
+                            </div>
+                        } @else {
+                            <div class="empty-state-mobile">
+                                <mat-icon class="empty-icon">post_add</mat-icon>
+                                <p>Diese Tabelle hat noch keine Einträge.</p>
+                                <button
+                                    matButton="outlined"
+                                    (click)="addRow()"
+                                >
+                                    <mat-icon>add</mat-icon>
+                                    Erste Zeile hinzufügen
+                                </button>
+                            </div>
+                        }
+                    }
+
+                    @if (!isMobile()) {
+                        <!-- Desktop Footer Actions -->
+                        <div
+                            class="table-footer-actions"
+                            [class.compact-footer]="isTablet()"
+                        >
+                            @if (!removeRowsColumn()) {
+                                <button
+                                    matButton="outlined"
+                                    (click)="addRow()"
+                                >
+                                    <mat-icon>add</mat-icon>
+                                    Zeile hinzufügen
+                                </button>
+
+                                <button
+                                    matButton="outlined"
+                                    (click)="addColumn()"
+                                >
+                                    <mat-icon>view_column</mat-icon>
+                                    Spalte hinzufügen
+                                </button>
+
+                                <button
+                                    matButton="outlined"
+                                    (click)="reorderColumns()"
+                                >
+                                    <mat-icon>swap_horiz</mat-icon>
+                                    Anordnung
+                                </button>
+
+                                <span class="spacer"></span>
+
+                                <button matButton (click)="editTable()">
+                                    <mat-icon>edit</mat-icon>
+                                    Umbenennen
+                                </button>
+
+                                <button
+                                    matButton
+                                    class="error-button"
+                                    (click)="toggleRemoveMode()"
+                                >
+                                    <mat-icon>remove_circle_outline</mat-icon>
+                                    Zeilen löschen
+                                </button>
+
+                                <button
+                                    matButton
+                                    class="error-button"
+                                    (click)="deleteTable()"
+                                >
+                                    <mat-icon>delete_forever</mat-icon>
+                                    Tabelle löschen
+                                </button>
+                            } @else {
+                                <button
+                                    matButton="filled"
+                                    class="error-button"
+                                    (click)="deleteRows()"
+                                    [disabled]="!hasCheckedRows()"
+                                >
+                                    <mat-icon>delete</mat-icon>
+                                    Ausgewählte Zeilen löschen
+                                </button>
+
+                                <button
+                                    matButton
+                                    (click)="toggleRemoveMode()"
+                                >
+                                    Abbrechen
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            } @else {
+                <div class="empty-state">
+                    <mat-icon class="empty-table-icon">table_view</mat-icon>
+                    <h2>Wähle eine Tabelle aus oder erstelle eine neue.</h2>
+                    <button
+                        matButton="filled"
+                        (click)="createTable()"
+                        style="margin-top: 20px"
+                    >
+                        <mat-icon>add</mat-icon>
+                        Tabelle erstellen
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (isMobile()) {
+        <div class="mobile-fab-bar">
+            <div class="mobile-fab-group mobile-fab-group-left">
+                <button
+                    matFab
+                    class="mobile-fab-surface-button"
+                    (click)="openSideNav()"
+                    matTooltip="Tool wechseln"
+                    aria-label="Navigation öffnen"
+                >
+                    <mat-icon>home</mat-icon>
+                </button>
+            </div>
+
+            @if (tableService.tableId() !== 0) {
+                <div
+                    class="mobile-fab-group mobile-fab-group-right mobile-fab-stack"
+                >
+                    @if (!removeRowsColumn()) {
+                        <div
+                            class="mobile-fab-menu"
+                            [class.active]="isFabMenuOpen()"
+                        >
+                            <button
+                                matMiniFab
+                                class="mobile-fab-surface-button"
+                                matTooltip="Zeile hinzufügen"
+                                aria-label="Zeile hinzufügen"
+                                (click)="
+                                    addRow(); isFabMenuOpen.set(false)
+                                "
+                            >
+                                <mat-icon>splitscreen_add</mat-icon>
+                            </button>
+                            <button
+                                matMiniFab
+                                class="mobile-fab-surface-button"
+                                matTooltip="Spalte hinzufügen"
+                                aria-label="Spalte hinzufügen"
+                                (click)="
+                                    addColumn(); isFabMenuOpen.set(false)
+                                "
+                            >
+                                <mat-icon>add_column_right</mat-icon>
+                            </button>
+                            <button
+                                matMiniFab
+                                class="mobile-fab-surface-button"
+                                matTooltip="Zeilen löschen"
+                                aria-label="Zeilen löschen"
+                                (click)="
+                                    toggleRemoveMode(); isFabMenuOpen.set(false)
+                                "
+                            >
+                                <mat-icon class="error-icon"
+                                    >playlist_remove</mat-icon
+                                >
+                            </button>
+                        </div>
+                        <button
+                            matFab
+                            class="mobile-fab-primary-button"
+                            (click)="toggleFabMenu()"
+                            [matTooltip]="
+                                isFabMenuOpen()
+                                    ? 'Aktionen schließen'
+                                    : 'Aktionen anzeigen'
+                            "
+                            [attr.aria-label]="
+                                isFabMenuOpen()
+                                    ? 'Aktionen schließen'
+                                    : 'Aktionen anzeigen'
+                            "
+                        >
+                            <mat-icon>{{
+                                isFabMenuOpen() ? 'close' : 'add'
+                            }}</mat-icon>
+                        </button>
+                    } @else {
+                        <button
+                            matFab
+                            class="mobile-fab-surface-button"
+                            (click)="toggleRemoveMode()"
+                            matTooltip="Löschvorgang abbrechen"
+                            aria-label="Löschvorgang abbrechen"
+                        >
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (tableService.tableId() !== 0) {
+            @if (removeRowsColumn() && hasCheckedRows()) {
+                <div class="mobile-action-bar">
+                    <button matButton (click)="toggleRemoveMode()">
+                        Abbrechen
+                    </button>
+                    <button
+                        matButton="filled"
+                        (click)="deleteRows()"
+                        class="error-button"
+                    >
+                        Zeilen löschen
+                    </button>
+                </div>
+            }
+        }
+    }
+</div>

@@ -63,11 +63,11 @@
                 <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #columnMenu="matMenu">
-                <button mat-menu-item (click)="onInsertColumn('before')">
+                <button mat-menu-item [disabled]="maxColumnsReached()" (click)="onInsertColumn('before')">
                     <mat-icon>add</mat-icon>
                     <span>Spalte links einfügen</span>
                 </button>
-                <button mat-menu-item (click)="onInsertColumn('after')">
+                <button mat-menu-item [disabled]="maxColumnsReached()" (click)="onInsertColumn('after')">
                     <mat-icon>add</mat-icon>
                     <span>Spalte rechts einfügen</span>
                 </button>

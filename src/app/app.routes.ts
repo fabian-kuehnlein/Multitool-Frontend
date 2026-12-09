@@ -23,11 +23,11 @@ export const routes: Routes = [
             ),
     },
     {
-        path: 'custom-table',
+        path: 'table',
         canActivate: [authGuard],
         loadComponent: () =>
-            import('./modules/custom-table/pages/custom-table.component').then(
-                (m) => m.CustomTableComponent,
+            import('./modules/table/pages/table.component').then(
+                (m) => m.TableComponent,
             ),
     },
     {

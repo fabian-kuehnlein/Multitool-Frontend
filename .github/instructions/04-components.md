@@ -145,9 +145,20 @@ private readonly dialogRef = inject(MatDialogRef<ComponentToImplementDialogCompo
 private readonly data = inject<{ item?: ItemModel }>(MAT_DIALOG_DATA);
 ```
 
-- **Pick the mobile layout by content amount** — two dialog patterns exist, both driven by the media-service breakpoints (`isMobile()` in TS, `bp.mobile` in SCSS):
-  - **Full-screen** — content-rich dialogs (forms, lists). On mobile open with `width: '100vw'`, `height: '100vh'`, `minWidth/maxWidth: '100vw'` and `panelClass: 'full-screen-dialog'`.
-  - **Compact** — low-content dialogs (confirmations, short choices). Never full-screen: on mobile use `width: '90vw'` (no height, no `panelClass`) so the dialog auto-sizes and keeps Material's rounded corners; it renders as a centered card (title/message centered on mobile).
+- Open feature dialogs through the shared `DialogService` (`shared/services/dialog.service.ts`) and choose a required layout based on content amount:
+  - **`compact`** — low-content dialogs (confirmations, short choices). On mobile it uses `90vw`, no fixed height and no full-screen panel class, preserving Material's rounded centered-card appearance. The default desktop width is `500px`.
+  - **`fullScreen`** — content-rich dialogs (forms, lists). On mobile it uses `100vw`/`100vh` and the global `full-screen-dialog` panel class. The default desktop width is `600px`.
+  - **`wide`** — content-rich dialogs that need more desktop space. It uses the same full-screen mobile pattern and defaults to `1000px` on desktop.
+
+  The feature continues to own its dialog component. Both `fullScreen` and `wide` accept a `desktopWidth` override. The service owns sizing fields; pass other `MatDialogConfig` options as usual, and custom `panelClass` values are preserved alongside the mobile full-screen class.
+
+  ```ts
+  this.dialogService.open(TodoDialogComponent, {
+      layout: 'wide',
+      data: { todo },
+  });
+  ```
+
 - **Action button order** in full-screen dialogs, top to bottom: destructive action (full width) → secondary actions in one row → primary action (`matButton="filled"`, full width). Mark the buttons: destructive → `error-button`, primary → `primary-action`.
 - **The full-screen actions area is uniform across dialogs** (mobile). The host needs `display: flex; flex-direction: column; height: 100%` on mobile and the content area `flex: 1; overflow-y: auto` so the actions bar stays pinned to the bottom:
 

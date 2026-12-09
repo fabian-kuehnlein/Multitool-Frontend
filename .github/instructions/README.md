@@ -30,7 +30,7 @@ Decide what your change touches, then read the matching file(s):
 | If your task involves… | Read |
 | --- | --- |
 | Anything at all (naming, structure, rules) | [01-angular-fundamentals.md](./01-angular-fundamentals.md) + [02-naming-conventions.md](./02-naming-conventions.md) |
-| Creating/editing a **component** or dialog | [04-components.md](./04-components.md) |
+| Creating/editing a **component** or dialog | [04-components.md](./04-components.md); shared dialog service structure: [03-project-structure.md](./03-project-structure.md) + [05-state-and-services.md](./05-state-and-services.md) |
 | **State**, services, signals | [05-state-and-services.md](./05-state-and-services.md) |
 | **HTTP**, models, DTOs | [06-http-and-models.md](./06-http-and-models.md) |
 | **Routes**, guards, auth | [07-routing-and-auth.md](./07-routing-and-auth.md) |
@@ -51,9 +51,9 @@ Decide what your change touches, then read the matching file(s):
 | --- | --- |
 | [01-angular-fundamentals.md](./01-angular-fundamentals.md) | Framework basics: Angular 22, standalone, zoneless, change detection, DI, imports, formatting, TypeScript rules |
 | [02-naming-conventions.md](./02-naming-conventions.md) | Detailed naming rules: components, directives/pipes, services, variables, functions, files/folders, enums/interfaces/classes, SCSS classes |
-| [03-project-structure.md](./03-project-structure.md) | Folder layout, where each kind of code lives, adding a new feature, CDK DnD layout |
+| [03-project-structure.md](./03-project-structure.md) | Folder layout, where each kind of code lives, shared dialog service, adding a new feature, CDK DnD layout |
 | [04-components.md](./04-components.md) | Component conventions, templates, control flow, dialogs (incl. category selection), reusable form components, Material usage |
-| [05-state-and-services.md](./05-state-and-services.md) | Signals, state management, state vs. HTTP service split, optimistic updates |
+| [05-state-and-services.md](./05-state-and-services.md) | Signals, state management, state vs. HTTP service split, shared UI orchestration, optimistic updates |
 | [06-http-and-models.md](./06-http-and-models.md) | HTTP services, API base URL, models/DTOs/enums, barrel exports, backend contract |
 | [07-routing-and-auth.md](./07-routing-and-auth.md) | Lazy-loaded routes, guards, JWT interceptor, auth flow |
 | [08-styling-and-theming.md](./08-styling-and-theming.md) | SCSS structure, class naming, breakpoints, CSS variables, dark mode, error colors |

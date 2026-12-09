@@ -16,7 +16,7 @@ export interface Todo {
     completedDateTime?: string | null;
 }
 
-export interface CreateTodoDto {
+export interface CreateTodoRequest {
     title: string;
     description?: string | null;
     categoryId: number;
@@ -24,4 +24,4 @@ export interface CreateTodoDto {
     dueDate?: string | null;
 }
 
-export type UpdateTodoDto = CreateTodoDto;
+export type UpdateTodoRequest = CreateTodoRequest;

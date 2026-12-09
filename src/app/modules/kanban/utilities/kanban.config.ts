@@ -5,4 +5,6 @@ export const KANBAN_CONFIG = {
     maxCardTitleLength: 200,
     maxCardDescriptionLength: 1000,
     maxUsernameLength: 50,
+    minBoardColumns: 4,
+    maxBoardColumns: 6,
 } as const;

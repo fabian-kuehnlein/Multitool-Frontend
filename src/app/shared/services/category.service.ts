@@ -51,7 +51,11 @@ export class CategoryService {
     }
 
     private isSelectable(category: Category, module: AppModule): boolean {
-        return !category.isDeleted && (category.applicableModules ?? []).includes(module);
+        const applicableModules = category.applicableModules ?? [];
+        return (
+            !category.isDeleted &&
+            (applicableModules.length === 0 || applicableModules.includes(module))
+        );
     }
 
     /**

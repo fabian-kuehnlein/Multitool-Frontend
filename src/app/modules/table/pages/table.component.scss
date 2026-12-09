@@ -1,0 +1,85 @@
+@use "desktop";
+@use "mobile";
+
+// -- Host
+:host {
+    display: block;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.table-container {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+// -- Layout
+.main-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.content-wrapper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: var(--bg-canvas);
+}
+
+.table-content-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px var(--shadow-sm);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+
+.scroll-wrapper {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+}
+
+// -- Utilities
+.hidden {
+    display: none !important;
+}
+
+// -- Empty State (no table selected)
+.empty-state {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-subtle);
+    gap: 20px;
+    text-align: center;
+    padding: 0 20px;
+
+    .empty-table-icon {
+        font-size: 80px;
+        width: 80px;
+        height: 80px;
+        opacity: 0.3;
+    }
+
+    h2 {
+        font-weight: 400;
+        margin: 0;
+    }
+}
