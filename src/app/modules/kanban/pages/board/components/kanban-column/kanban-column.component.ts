@@ -35,6 +35,7 @@ export class KanbanColumnComponent {
     readonly column = input.required<ColumnModel>();
     readonly cardListIds = input.required<string[]>();
     readonly categories = input<CategoryModel[]>([]);
+    readonly maxColumnsReached = input(false);
 
     readonly cardDropped = output<CardDropEvent>();
     readonly addCardRequested = output<ColumnModel>();

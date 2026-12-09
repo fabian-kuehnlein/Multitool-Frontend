@@ -41,6 +41,7 @@
                     cdkDropListOrientation="horizontal"
                     [cdkDropListData]="columns()"
                     [cdkDropListEnterPredicate]="canDropColumn"
+                    [style.--board-column-count]="columnSlotCount()"
                     (cdkDropListDropped)="onColumnDropped($event)"
                 >
                     @for (column of columns(); track column.id) {
@@ -48,6 +49,7 @@
                             [column]="column"
                             [cardListIds]="cardListIds()"
                             [categories]="categories()"
+                            [maxColumnsReached]="maxColumnsReached()"
                             (cardDropped)="onCardDropped($event)"
                             (addCardRequested)="onAddCardRequested($event)"
                             (cardEditRequested)="onCardEditRequested($event)"

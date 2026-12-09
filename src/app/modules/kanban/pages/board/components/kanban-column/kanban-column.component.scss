@@ -2,10 +2,9 @@
 
 :host {
     display: block;
-    width: 300px;
-    min-width: 300px;
+    flex: 0 0 calc((100% - (var(--board-column-count, 4) - 1) * 16px) / var(--board-column-count, 4));
+    min-width: 200px;
     height: 100%;
-    flex-shrink: 0;
 }
 
 .column-shell {
@@ -89,6 +88,7 @@
 
 @include bp.mobile {
     :host {
+        flex: 0 0 min(85vw, 300px);
         width: min(85vw, 300px);
         min-width: min(85vw, 300px);
     }

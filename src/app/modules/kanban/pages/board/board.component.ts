@@ -29,6 +29,7 @@ import {
     CreateCardRequest,
     UpdateCardRequest,
 } from '../../models';
+import { KANBAN_CONFIG } from '../../utilities/kanban.config';
 import {
     BoardItemDialogComponent,
     BoardItemDialogData,
@@ -77,6 +78,14 @@ export class BoardComponent implements OnInit {
     readonly loading = this.kanbanService.loading;
     readonly cardListIds = computed(() =>
         this.columns().map((column) => `column-${column.id}`),
+    );
+    protected readonly minColumnSlots = KANBAN_CONFIG.minBoardColumns;
+    protected readonly maxColumns = KANBAN_CONFIG.maxBoardColumns;
+    protected readonly maxColumnsReached = computed(
+        () => this.columns().length >= this.maxColumns,
+    );
+    protected readonly columnSlotCount = computed(() =>
+        Math.min(this.maxColumns, Math.max(this.minColumnSlots, this.columns().length)),
     );
 
     protected readonly canDropColumn = canDropColumn;
@@ -145,6 +154,12 @@ export class BoardComponent implements OnInit {
     }
 
     onInsertColumnRequested(event: ColumnInsertEvent): void {
+        if (this.maxColumnsReached()) {
+            this.snackbar.openError(
+                `Ein Board kann maximal ${this.maxColumns} Spalten enthalten.`,
+            );
+            return;
+        }
         this.openBoardItemDialog({
             type: 'column',
             referenceColumnId: event.column.id,
@@ -231,6 +246,13 @@ export class BoardComponent implements OnInit {
     ): void {
         const boardId = this.boardId();
         if (boardId === null) {
+            return;
+        }
+
+        if (this.maxColumnsReached()) {
+            this.snackbar.openError(
+                `Ein Board kann maximal ${this.maxColumns} Spalten enthalten.`,
+            );
             return;
         }
 
